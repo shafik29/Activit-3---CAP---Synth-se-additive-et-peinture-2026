@@ -2517,7 +2517,7 @@ function validateQ(n, type, correct){
       return;
     }
     if(selRal === '5011'){
-      showFB(n, true, "Parfait ! RAL 5011 Bleu acier est bien la teinte la plus proche de #" + hexSaisi.toUpperCase() + ". C'est le code a communiquer au fournisseur pour la commande.");
+      showFB(n, true, "Parfait ! vous avez saisi le code le plus proche : #" + hexSaisi.toUpperCase() + ". C'est le code a communiquer pour la commande.");
       markDone(n);
     } else {
       showFB(n, false, "La teinte RAL " + selRal + " (" + selName + ") n'est pas la plus proche de votre code. Comparez attentivement les teintes surlignees.");
