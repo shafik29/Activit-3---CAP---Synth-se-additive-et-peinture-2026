@@ -1,0 +1,3014 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Activité 3 – Synthèse additive | CAP IMTB</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+<style>
+/* ═══════════════════════ VARIABLES ═══════════════════════ */
+:root {
+  --primary:    #7C3AED;   /* violet électrique */
+  --primary-lt: #EDE9FE;
+  --primary-dk: #4C1D95;
+  --accent:     #06B6D4;   /* cyan vif */
+  --accent-lt:  #CFFAFE;
+  --accent-dk:  #0E7490;
+  --glass-bg:   rgba(255,255,255,0.08);
+  --glass-bd:   rgba(255,255,255,0.18);
+  --card-bg:    rgba(255,255,255,0.97);
+  --card-bd:    rgba(200,200,230,0.35);
+  --green:      #10B981;
+  --green-lt:   #D1FAE5;
+  --orange:     #F59E0B;
+  --orange-lt:  #FEF3C7;
+  --text:       #1E1B4B;
+  --muted:      #6B7280;
+  --grey-bg:    #F5F3FF;
+  --grey-bd:    #DDD6FE;
+  --white:      #FFFFFF;
+  --shadow-sm:  0 2px 12px rgba(124,58,237,0.08);
+  --shadow-md:  0 4px 24px rgba(124,58,237,0.13);
+  --tr: 0.25s ease;
+}
+
+/* ═══════════════════════ BASE ═══════════════════════ */
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Open Sans', sans-serif;
+  background: #0D0A1E;
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.7;
+  min-height: 100vh;
+}
+
+/* ═══════════════════════ ANIMATED BACKGROUND ═══════════════════════ */
+#bg-canvas {
+  position: fixed; inset: 0; z-index: 0;
+  pointer-events: none;
+  background: #060412;
+}
+
+/* Orbs animées (reproduction du screensaver) */
+.orb {
+  position: fixed; border-radius: 50%;
+  mix-blend-mode: screen;
+  pointer-events: none; z-index: 0;
+  animation: orbFloat linear infinite;
+  filter: blur(0px);
+  will-change: transform;
+}
+@keyframes orbFloat {
+  0%   { transform: translate(0,0) scale(1); }
+  25%  { transform: translate(var(--tx1), var(--ty1)) scale(var(--s1)); }
+  50%  { transform: translate(var(--tx2), var(--ty2)) scale(var(--s2)); }
+  75%  { transform: translate(var(--tx3), var(--ty3)) scale(var(--s3)); }
+  100% { transform: translate(0,0) scale(1); }
+}
+
+/* Overlay dégradé pour lisibilité */
+.bg-overlay {
+  position: fixed; inset: 0; z-index: 1;
+  background: linear-gradient(
+    160deg,
+    rgba(6,4,18,0.72) 0%,
+    rgba(13,10,30,0.65) 40%,
+    rgba(6,4,18,0.72) 100%
+  );
+  pointer-events: none;
+  backdrop-filter: blur(0.5px);
+}
+
+/* ═══════════════════════ LAYOUT WRAPPER ═══════════════════════ */
+.page-wrap {
+  position: relative; z-index: 2;
+}
+
+/* ═══════════════════════ HEADER ═══════════════════════ */
+.page-header {
+  padding: 32px 0 28px;
+  background: linear-gradient(135deg,
+    rgba(124,58,237,0.85) 0%,
+    rgba(6,182,212,0.70) 100%);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--glass-bd);
+}
+.header-eyebrow {
+  font-size: 11px; font-weight: 700; letter-spacing: .14em;
+  text-transform: uppercase; color: rgba(255,255,255,.65); margin-bottom: 6px;
+}
+.header-title {
+  font-size: clamp(1.3rem,3vw,1.85rem); font-weight: 700;
+  color: #fff; margin-bottom: 4px;
+  text-shadow: 0 2px 20px rgba(124,58,237,.5);
+}
+.header-sub { font-size: 13px; color: rgba(255,255,255,.75); }
+.comp-pill {
+  display: inline-block; font-size: 11px; font-weight: 700;
+  letter-spacing: .07em; padding: 4px 12px; border-radius: 20px;
+  margin-right: 6px; margin-top: 10px;
+  backdrop-filter: blur(8px);
+}
+.pill-app { background: rgba(167,139,250,.3); border: 1px solid rgba(167,139,250,.6); color:#fff; }
+.pill-rea { background: rgba(16,185,129,.3); border: 1px solid rgba(16,185,129,.6); color:#fff; }
+.pill-ana { background: rgba(245,158,11,.3); border: 1px solid rgba(245,158,11,.6); color:#fff; }
+
+/* ═══════════════════════ STICKY PROGRESS ═══════════════════════ */
+.progress-strip {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(13,10,30,0.85);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(124,58,237,.3);
+  padding: 10px 0;
+}
+.progress-label { font-size: 12px; font-weight: 600; color: rgba(255,255,255,.6); }
+.progress-pct   { font-size: 12px; font-weight: 700; color: var(--accent); }
+.prog-bar-wrap  { height: 5px; border-radius: 3px; background: rgba(255,255,255,.1); flex: 1; overflow: hidden; }
+.prog-bar-fill  { height: 100%; border-radius: 3px;
+  background: linear-gradient(90deg, var(--primary), var(--accent));
+  transition: width .5s ease; width: 0%; }
+
+/* ═══════════════════════ GLASS CARDS ═══════════════════════ */
+.g-card {
+  background: rgba(255,255,255,0.97);
+  border: 1px solid var(--card-bd);
+  border-radius: 16px;
+  box-shadow: var(--shadow-md), 0 0 0 1px rgba(124,58,237,.06);
+  overflow: hidden;
+  margin-bottom: 20px;
+  transition: box-shadow var(--tr);
+}
+.g-card:hover { box-shadow: var(--shadow-md), 0 0 0 2px rgba(124,58,237,.12); }
+.card-pad { padding: 22px 26px; }
+
+/* ═══════════════════════ SECTION HEADERS ═══════════════════════ */
+.sec-head {
+  display: flex; align-items: center; gap: 12px;
+  padding: 16px 22px;
+  background: linear-gradient(135deg, var(--primary), var(--accent));
+  color: #fff; font-weight: 700; font-size: 1rem;
+}
+.sec-head.done { background: linear-gradient(135deg, var(--green), #059669); }
+.sec-num {
+  width: 30px; height: 30px; border-radius: 50%;
+  background: rgba(255,255,255,.22);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 700; flex-shrink: 0;
+}
+
+/* ═══════════════════════ DOC TAGS ═══════════════════════ */
+.doc-tag {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--primary-lt); color: var(--primary-dk);
+  font-size: 12px; font-weight: 700; letter-spacing: .05em;
+  padding: 4px 13px; border-radius: 6px; margin-bottom: 12px;
+}
+
+/* ═══════════════════════ ACCROCHE ═══════════════════════ */
+.accroche {
+  background: linear-gradient(135deg, #FFFBEB, #FEF3C7);
+  border: 1px solid #FDE68A;
+  border-left: 4px solid var(--orange);
+  border-radius: 12px;
+  padding: 18px 22px;
+}
+.accroche-title { font-weight: 700; font-size: .95rem; color: #78350F; margin-bottom: 6px; }
+.accroche-body  { font-size: 14px; color: #7C2D12; line-height: 1.7; }
+
+/* ═══════════════════════ PROBLEMATIQUE ═══════════════════════ */
+.problematique {
+  background: linear-gradient(135deg, var(--primary), var(--accent));
+  color: #fff; border-radius: 12px;
+  padding: 14px 22px; font-weight: 600; font-size: .95rem;
+  display: flex; align-items: flex-start; gap: 12px;
+  box-shadow: 0 4px 20px rgba(124,58,237,.25);
+}
+
+/* ═══════════════════════ COMPARISON (peinture) ═══════════════════════ */
+.compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 12px 0; }
+.compare-cell { border-radius: 10px; padding: 14px 16px; }
+.compare-cell.paint { background: #FFF7ED; border: 1px solid #FED7AA; }
+.compare-cell.light { background: #F5F3FF; border: 1px dashed #C4B5FD; }
+.compare-cell h6 { font-weight: 700; margin-bottom: 8px; font-size: .88rem; }
+.compare-cell.paint h6 { color: #B45309; }
+.compare-cell.light h6 { color: var(--primary-dk); }
+.compare-cell ul { padding-left: 18px; font-size: 13.5px; margin: 0; }
+.compare-cell li { margin-bottom: 3px; }
+.compare-cell.light .reveal-item {
+  color: #9CA3AF; font-style: italic; list-style-type: '? ';
+}
+
+/* ═══════════════════════ DOC 1 TEXT ═══════════════════════ */
+.doc1-text {
+  background: #FAFAFA;
+  border: 1px solid var(--grey-bd);
+  border-left: 4px solid var(--primary);
+  border-radius: 10px;
+  padding: 18px 22px;
+  font-size: 14px;
+  line-height: 1.8;
+  color: #1E1B4B;
+  margin-bottom: 16px;
+}
+.doc1-text p { margin-bottom: 12px; }
+.doc1-text p:last-of-type { margin-bottom: 0; }
+.hl-cyan   { color: #0891b2; font-weight: 700; }
+.hl-mag    { color: #a21caf; font-weight: 700; }
+.hl-yel    { color: #b45309; font-weight: 700; }
+.doc1-separator {
+  text-align: center; font-size: 1.3rem;
+  color: var(--primary); opacity: .5;
+  margin: 8px 0;
+}
+.doc1-metier {
+  display: flex; align-items: flex-start; gap: 10px;
+  background: var(--primary-lt);
+  border: 1px solid #C4B5FD;
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-size: 13px;
+  color: var(--primary-dk);
+  margin-top: 14px;
+  line-height: 1.65;
+}
+
+/* ═══════════════════════ QCM ═══════════════════════ */
+.qcm-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 10px;
+}
+@media(max-width:600px){ .qcm-grid { grid-template-columns: 1fr; } }
+
+.qcm-item {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 12px 14px;
+  border: 1.5px solid var(--grey-bd);
+  border-radius: 10px;
+  background: var(--grey-bg);
+  cursor: pointer;
+  user-select: none;
+  transition: all var(--tr);
+}
+.qcm-item:hover { border-color: var(--primary); background: var(--primary-lt); }
+.qcm-item.sel   { border-color: var(--primary); background: var(--primary-lt); box-shadow: 0 0 0 2px rgba(124,58,237,.15); }
+.qcm-item.correct  { border-color: var(--green); background: var(--green-lt); }
+.qcm-item.wrong    { border-color: #EF4444; background: #FEF2F2; opacity:.75; }
+
+.qcm-letter {
+  width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
+  background: var(--grey-bd); color: var(--muted);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 13px;
+  transition: background var(--tr), color var(--tr);
+}
+.qcm-item.sel .qcm-letter { background: var(--primary); color: #fff; }
+.qcm-item.correct .qcm-letter { background: var(--green); color: #fff; }
+.qcm-item.wrong   .qcm-letter { background: #EF4444; color: #fff; }
+.qcm-text { font-size: 13.5px; line-height: 1.55; }
+.wheel-wrap {
+  text-align: center; padding: 10px 0 4px;
+}
+.wheel-wrap img {
+  width: min(220px, 100%); border-radius: 50%;
+  box-shadow: 0 4px 20px rgba(0,0,0,.15);
+  transition: transform var(--tr);
+}
+.wheel-wrap img:hover { transform: scale(1.04); }
+.wheel-caption { font-size: 12px; color: var(--muted); margin-top: 8px; }
+
+/* ═══════════════════════ ACCORDION QUESTIONS ═══════════════════════ */
+.q-acc { margin-bottom: 10px; }
+.q-acc.hidden-q { display: none; }
+
+/* Historique des questions validées */
+.history-block {
+  margin-top: 8px; margin-bottom: 4px;
+}
+.history-item {
+  border: 1.5px solid var(--green);
+  border-radius: 10px; overflow: hidden;
+  margin-bottom: 6px;
+  background: #fff;
+}
+.history-header {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 16px;
+  background: var(--green-lt);
+  cursor: pointer;
+  transition: background var(--tr);
+  user-select: none;
+}
+.history-header:hover { background: #bbf7d0; }
+.history-num {
+  width: 26px; height: 26px; border-radius: 50%;
+  background: var(--green); color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700; flex-shrink: 0;
+}
+.history-title { font-size: 13.5px; font-weight: 600; color: #065F46; flex: 1; }
+.history-chevron { color: var(--green); transition: transform var(--tr); font-size: .9rem; }
+.history-body {
+  display: none; padding: 14px 16px;
+  border-top: 1px solid var(--green-lt);
+  background: #F0FDF4;
+  font-size: 13.5px; color: #134E4A;
+  line-height: 1.7;
+}
+.history-body.open { display: block; }
+.q-hdr {
+  display: flex; align-items: center; gap: 12px;
+  padding: 13px 18px;
+  background: var(--grey-bg);
+  border: 1.5px solid var(--grey-bd);
+  border-radius: 10px;
+  transition: all var(--tr);
+}
+.q-hdr.unlocked { background: #fff; border-color: var(--primary); cursor: pointer; }
+.q-hdr.unlocked:hover { background: var(--primary-lt); }
+.q-hdr.validated { background: var(--green-lt); border-color: var(--green); cursor: default; }
+.q-num {
+  width: 30px; height: 30px; border-radius: 50%;
+  background: var(--grey-bd); color: var(--muted);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 13px; flex-shrink: 0;
+  transition: all var(--tr);
+}
+.q-hdr.unlocked  .q-num { background: var(--primary); color: #fff; }
+.q-hdr.validated .q-num { background: var(--green);   color: #fff; }
+.q-title { font-size: 14px; font-weight: 600; flex: 1; }
+.q-hdr.locked .q-title { color: var(--muted); }
+.q-comp { font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 12px; }
+.tag-app { background:#EDE9FE; color:#4C1D95; }
+.tag-rea { background:#D1FAE5; color:#065F46; }
+.tag-ana { background:#FEF3C7; color:#78350F; }
+.q-icon-lock  { color: var(--muted); }
+.q-icon-check { color: var(--green); display: none; }
+.q-hdr.validated .q-icon-lock  { display: none; }
+.q-hdr.validated .q-icon-check { display: block; }
+.q-hdr.unlocked  .q-icon-lock  { display: none; }
+
+.q-body {
+  display: none; padding: 16px 20px 20px;
+  border: 1.5px solid var(--grey-bd); border-top: none;
+  border-radius: 0 0 10px 10px; background: #fff;
+  animation: slideIn .22s ease;
+}
+.q-body.open { display: block; }
+@keyframes slideIn {
+  from { opacity:0; transform: translateY(-6px); }
+  to   { opacity:1; transform: translateY(0); }
+}
+
+/* ═══════════════════════ FORM ELEMENTS ═══════════════════════ */
+textarea.qa, input.qa {
+  width: 100%; border: 1.5px solid var(--grey-bd); border-radius: 8px;
+  padding: 10px 14px; font-family: 'Open Sans', sans-serif;
+  font-size: 14px; color: var(--text); background: var(--grey-bg);
+  resize: vertical; transition: border-color var(--tr), background var(--tr);
+  margin-top: 8px;
+}
+textarea.qa:focus, input.qa:focus {
+  outline: none; border-color: var(--primary); background: #fff;
+  box-shadow: 0 0 0 3px rgba(124,58,237,.1);
+}
+
+.check-grp { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.chk-item {
+  display: flex; align-items: center; gap: 7px;
+  background: var(--grey-bg); border: 1.5px solid var(--grey-bd);
+  border-radius: 8px; padding: 8px 14px; cursor: pointer;
+  font-size: 13.5px; font-weight: 600;
+  transition: all var(--tr); user-select: none;
+}
+.chk-item:hover { border-color: var(--primary); background: var(--primary-lt); }
+.chk-item.sel   { background: var(--primary-lt); border-color: var(--primary); }
+.chk-item input[type=checkbox] { width:16px; height:16px; accent-color: var(--primary); }
+
+.pair-row { display:flex; align-items:center; gap:8px; margin-top:8px; flex-wrap:wrap; }
+.pair-row label { font-size:13px; font-weight:600; color:var(--muted); white-space:nowrap; min-width:70px; }
+
+/* ═══════════════════════ FEEDBACK ═══════════════════════ */
+.fb {
+  border-radius: 8px; padding: 11px 16px; margin-top: 12px;
+  font-size: 14px; font-weight: 600;
+  display: flex; align-items: flex-start; gap: 10px;
+  animation: slideIn .2s ease;
+}
+.fb-ok   { background: var(--green-lt); border:1px solid var(--green); color:#065F46; }
+.fb-hint { background: var(--orange-lt); border:1px solid var(--orange); color:#78350F; }
+
+/* ═══════════════════════ VALIDATE BTN ═══════════════════════ */
+.btn-val {
+  margin-top: 14px;
+  background: linear-gradient(135deg, var(--primary), var(--accent));
+  color: #fff; border: none; border-radius: 8px;
+  padding: 9px 22px; font-size: 14px; font-weight: 700;
+  cursor: pointer; font-family: 'Open Sans', sans-serif;
+  transition: opacity var(--tr), transform var(--tr);
+  box-shadow: 0 4px 14px rgba(124,58,237,.3);
+  display: inline-flex; align-items: center; gap: 8px;
+}
+.btn-val:hover  { opacity: .9; transform: translateY(-1px); }
+.btn-val:active { transform: translateY(0); }
+
+.btn-retry {
+  display: inline-flex; align-items: center; gap: 5px;
+  margin-top: 10px;
+  background: #fff; color: var(--orange);
+  border: 1.5px solid var(--orange); border-radius: 8px;
+  padding: 6px 16px; font-size: 13px; font-weight: 700;
+  cursor: pointer; font-family: 'Open Sans', sans-serif;
+  transition: background var(--tr), color var(--tr);
+}
+.btn-retry:hover { background: var(--orange-lt); }
+
+/* ═══════════════════════ SIMULATOR ═══════════════════════ */
+.sim-wrap {
+  background: linear-gradient(160deg, #0B0720, #0D1A2E);
+  border-radius: 14px; padding: 20px; margin: 10px 0;
+  border: 1px solid rgba(124,58,237,.25);
+  box-shadow: inset 0 2px 20px rgba(0,0,0,.3);
+}
+.sim-canvas {
+  width: 100%; height: 240px;
+  background: #040210; border-radius: 10px;
+  position: relative; overflow: hidden; margin-bottom: 16px;
+  border: 1px solid rgba(124,58,237,.2);
+}
+.ldot {
+  width: 150px; height: 150px; border-radius: 50%;
+  position: absolute; mix-blend-mode: screen;
+  filter: blur(1px); cursor: grab; touch-action: none;
+  transition: filter .15s;
+}
+.ldot:active { cursor: grabbing; filter: blur(0px); }
+#ld-r { background: radial-gradient(circle, #FF0000 0%, #FF0000 40%, rgba(255,0,0,0.6) 70%, transparent 100%); }
+#ld-v { background: radial-gradient(circle, #00FF00 0%, #00FF00 40%, rgba(0,255,0,0.6) 70%, transparent 100%); }
+#ld-b { background: radial-gradient(circle, #0000FF 0%, #0000FF 40%, rgba(0,0,255,0.6) 70%, transparent 100%); }
+
+.sim-hint { text-align:center; font-size:11px; color:rgba(255,255,255,.35); margin-bottom:14px; letter-spacing:.03em; }
+.sliders-row { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+.sl-col { text-align:center; }
+.sl-col label { display:block; font-size:11px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; margin-bottom:5px; }
+.lbl-r { color:#FC8181; } .lbl-v { color:#68D391; } .lbl-b { color:#76A9FA; }
+
+input[type=range] {
+  -webkit-appearance:none; width:100%; height:4px; border-radius:2px;
+  background:rgba(255,255,255,.12); outline:none; cursor:pointer;
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance:none; width:18px; height:18px; border-radius:50%; cursor:pointer;
+  transition:transform .15s; box-shadow: 0 0 6px rgba(0,0,0,.3);
+}
+#sr::-webkit-slider-thumb { background:#FC8181; }
+#sv::-webkit-slider-thumb { background:#68D391; }
+#sb::-webkit-slider-thumb { background:#76A9FA; }
+input[type=range]::-webkit-slider-thumb:hover { transform:scale(1.2); }
+.sl-val { font-size:12px; font-weight:600; color:#CBD5E0; margin-top:4px; font-variant-numeric:tabular-nums; }
+
+.result-bar {
+  display:flex; align-items:center; gap:14px;
+  background:rgba(255,255,255,.06); border-radius:10px;
+  padding:12px 16px; margin-top:14px;
+  border:1px solid rgba(255,255,255,.1);
+}
+.res-swatch { width:44px; height:44px; border-radius:8px; flex-shrink:0;
+  border:2px solid rgba(255,255,255,.15); transition:background .2s; }
+.res-name { font-weight:700; color:#F7FAFC; font-size:.95rem; }
+.res-code { font-size:11px; color:#90A4B8; font-variant-numeric:tabular-nums; }
+
+.btn-backup {
+  display:inline-flex; align-items:center; gap:6px;
+  background:rgba(255,255,255,.06); color:#7DD3FC;
+  border:1px solid rgba(124,206,222,.25); border-radius:8px;
+  padding:7px 14px; font-size:12px; font-weight:600;
+  text-decoration:none; margin-top:12px; transition:background var(--tr);
+  font-family:'Open Sans',sans-serif;
+}
+.btn-backup:hover { background:rgba(255,255,255,.1); color:#BAE6FD; }
+
+/* ═══════════════════════ RESULT TABLE ═══════════════════════ */
+.rtbl { width:100%; border-collapse:collapse; margin-top:10px; font-size:13.5px; }
+.rtbl th {
+  background:linear-gradient(135deg,var(--primary),var(--accent)); color:#fff;
+  padding:9px 12px; text-align:center; font-weight:700; font-size:12px; letter-spacing:.04em;
+}
+.rtbl td { border:1px solid var(--grey-bd); padding:8px 12px; text-align:center; }
+.rtbl tr:nth-child(even) td { background:var(--grey-bg); }
+.rtbl td input {
+  border:1px solid #C4B5FD; border-radius:6px; padding:5px 8px;
+  width:100%; font-size:13px; font-family:'Open Sans',sans-serif; text-align:center; background:#fff;
+}
+.rtbl td input:focus { outline:none; border-color:var(--primary); }
+.s-on { color:var(--green); font-weight:700; }
+.s-off { color:#9CA3AF; }
+
+/* ═══════════════════════ COLOUR SWATCHES ═══════════════════════ */
+.sw-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:12px 0; }
+.sw-cell { border-radius:8px; padding:10px 8px; text-align:center; font-size:12.5px; font-weight:600; }
+.sw-name { font-size:13px; margin-bottom:3px; }
+.sw-code { font-size:11px; opacity:.75; font-weight:400; }
+
+/* ═══════════════════════ FLAG ═══════════════════════ */
+.flag-row { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:12px; }
+.flag-cell { border-radius:10px; overflow:hidden; border:2px solid var(--grey-bd); }
+.flag-top { height:36px; }
+.flag-inputs { padding:10px 8px; background:#fff; }
+.flag-lbl { text-align:center; font-size:12px; font-weight:700; margin-bottom:6px; }
+.flag-flds { display:flex; gap:4px; }
+.flag-flds input {
+  width:100%; border:1px solid var(--grey-bd); border-radius:6px;
+  padding:5px 3px; font-size:12px; text-align:center; font-family:'Open Sans',sans-serif;
+}
+.flag-flds input:focus { outline:none; border-color:var(--primary); }
+
+/* ═══════════════════════ PROTOCOL ═══════════════════════ */
+.proto-step { display:flex; gap:12px; align-items:flex-start; margin-bottom:10px; }
+.proto-num {
+  width:26px; height:26px; border-radius:50%; flex-shrink:0;
+  background:linear-gradient(135deg,var(--primary),var(--accent));
+  color:#fff; display:flex; align-items:center; justify-content:center;
+  font-size:12px; font-weight:700; margin-top:1px;
+}
+.proto-txt { font-size:13.5px; line-height:1.6; }
+
+/* ═══════════════════════ BILAN ═══════════════════════ */
+.bilan-box {
+  background: linear-gradient(135deg, #F5F3FF, #EDE9FE);
+  border: 1.5px solid #C4B5FD; border-radius: 12px;
+  padding: 20px 24px; line-height: 2.4; font-size: 14.5px; color: #1E1B4B;
+}
+.blank-f {
+  display:inline-block; min-width:100px; border-bottom:2px solid var(--primary);
+  padding:0 4px; text-align:center; background:transparent;
+  font-family:'Open Sans',sans-serif; font-size:14px; color:var(--primary-dk); font-weight:600;
+  transition:border-color var(--tr);
+}
+.blank-f:focus { outline:none; border-color:var(--accent); }
+
+/* ═══════════════════════ LOCKED ═══════════════════════ */
+.sec-locked {
+  display: none;
+}
+.sec-fadein {
+  animation: secAppear .6s ease forwards;
+}
+@keyframes secAppear {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ═══════════════════════ ALERT INFO ═══════════════════════ */
+.alert-violet {
+  background:var(--primary-lt); border:1px solid #C4B5FD; border-radius:8px;
+  padding:10px 14px; font-size:13.5px; color:var(--primary-dk);
+}
+
+/* ═══════════════════════ FOOTER ═══════════════════════ */
+.page-footer {
+  background:rgba(13,10,30,0.9); backdrop-filter:blur(20px);
+  border-top:1px solid rgba(124,58,237,.2);
+  padding:14px 0; margin-top:40px;
+  font-size:12px; color:rgba(255,255,255,.45); text-align:center;
+}
+
+/* ═══════════════════════ FLUX METIER ═══════════════════════ */
+.flux-row {
+  display: flex; align-items: center; justify-content: center;
+  gap: 6px; flex-wrap: wrap;
+  background: var(--grey-bg); border: 1px solid var(--grey-bd);
+  border-radius: 12px; padding: 16px;
+}
+.flux-step { text-align: center; }
+.flux-icon {
+  width: 48px; height: 48px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.3rem; color: #fff;
+  margin: 0 auto 6px;
+  box-shadow: 0 3px 10px rgba(0,0,0,.15);
+}
+.flux-label { font-size: 11px; font-weight: 700; color: var(--text); line-height: 1.4; }
+.flux-arrow { font-size: 1.8rem; color: #C4B5FD; flex-shrink: 0; }
+
+.target-color-box {
+  display: flex; align-items: center; gap: 18px;
+  background: var(--grey-bg); border: 2px solid var(--primary);
+  border-radius: 12px; padding: 16px 20px; margin-bottom: 4px;
+}
+.target-swatch {
+  width: 80px; height: 80px; border-radius: 10px; flex-shrink: 0;
+  border: 2px solid rgba(0,0,0,.1);
+  box-shadow: 0 4px 12px rgba(0,0,0,.2);
+}
+.target-info { flex: 1; }
+
+/* ═══════════════════════ RAL NUANCIER ═══════════════════════ */
+.ral-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 10px;
+}
+@media(max-width:600px){ .ral-grid { grid-template-columns: repeat(2,1fr); } }
+
+.ral-card {
+  border: 2px solid var(--grey-bd);
+  border-radius: 10px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color var(--tr), box-shadow var(--tr), transform var(--tr);
+}
+.ral-card:hover { border-color: var(--primary); transform: translateY(-2px); box-shadow: 0 4px 14px rgba(124,58,237,.18); }
+.ral-card.active { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(124,58,237,.25); }
+.ral-swatch { height: 70px; width: 100%; }
+.ral-info { padding: 8px 10px; background: #fff; }
+.ral-code { font-size: 11px; font-weight: 700; color: var(--primary); letter-spacing: .05em; }
+.ral-name { font-size: 12.5px; font-weight: 600; color: var(--text); }
+.ral-hex  { font-size: 11px; color: var(--muted); font-family: monospace; }
+
+.ral-sim-row {
+  display: flex; align-items: flex-start; gap: 14px;
+  background: var(--grey-bg); border: 1px solid var(--grey-bd);
+  border-radius: 10px; padding: 14px 16px; margin-bottom: 10px;
+}
+.ral-selected-box { flex-shrink: 0; width: 140px; }
+.ral-sel-swatch { width: 100%; height: 50px; border-radius: 8px; background: #e5e7eb; border: 1px solid var(--grey-bd); margin-bottom: 6px; transition: background .3s; }
+.ral-sel-info { font-size: 12.5px; font-weight: 600; color: var(--text); }
+.ral-arrow { display: flex; align-items: center; padding-top: 10px; }
+
+.ral-compare {
+  display: flex; align-items: center; justify-content: center;
+  gap: 16px; margin-top: 14px;
+  background: #fff; border: 1px solid var(--grey-bd);
+  border-radius: 10px; padding: 14px;
+}
+.ral-cmp-cell { text-align: center; }
+.ral-cmp-swatch { width: 80px; height: 60px; border-radius: 8px; border: 1px solid var(--grey-bd); margin: 0 auto; transition: background .2s; }
+
+/* ═══════════════════════ TABLEAU REF Q5 ═══════════════════════ */
+.ref-tableau {
+  background: var(--primary-lt);
+  border: 1.5px solid #C4B5FD;
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+.rtbl-readonly td { color: var(--muted); background: #F9F8FF; }
+.rtbl-readonly .ref-ans { font-weight: 700; color: var(--primary-dk) !important; font-style: normal !important; }
+
+.q5-aide {
+  background: #FFFBEB; border: 1px solid #FDE68A;
+  border-radius: 8px; padding: 10px 14px;
+}
+.q5-aide-item { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; font-size: 13.5px; }
+.q5-aide-item:last-child { margin-bottom: 0; }
+.q5-aide-label { font-weight: 700; min-width: 80px; color: #78350F; }
+.q5-aide-hint  { color: #92400E; }
+.q5-blank { display: inline-block; min-width: 60px; border-bottom: 1.5px solid #D97706; text-align: center; color: #D97706; font-weight: 700; margin: 0 4px; }
+
+/* ═══════════════════════ PLACEHOLDERS ═══════════════════════ */
+textarea.qa::placeholder,
+input.qa::placeholder,
+input.tbl-a::placeholder,
+input.blank-f::placeholder,
+.flag-flds input::placeholder { color: #B0A8C8; font-style: italic; opacity: 1; }
+
+/* ═══════════════════════ DOCS TOP GRID ═══════════════════════ */
+.docs-top-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  align-items: start;
+}
+.docs-col { display: flex; flex-direction: column; }
+@media(max-width:640px){ .docs-top-grid { grid-template-columns: 1fr; } }
+
+@keyframes pulseWhite {
+  0%, 100% { box-shadow: 0 2px 12px rgba(255,255,255,.4); }
+  50%       { box-shadow: 0 2px 24px rgba(255,255,255,.9); }
+}
+
+/* ═══════════════════════ SECONDARY CIRCLE SELECTOR ═══════════════════════ */
+.secondary-selector {
+  background: var(--grey-bg); border: 1.5px solid var(--grey-bd);
+  border-radius: 10px; padding: 14px 16px; margin-bottom: 6px;
+}
+.sec-btn {
+  font-family: 'Open Sans', sans-serif;
+  font-size: 13px; font-weight: 700;
+  border: 2.5px solid transparent; border-radius: 9px;
+  padding: 8px 18px; cursor: pointer;
+  transition: transform var(--tr), box-shadow var(--tr), border-color var(--tr);
+}
+.sec-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,.15); }
+.sec-btn.active { border-color: #fff; box-shadow: 0 0 0 3px rgba(124,58,237,.35); }
+
+/* Cercle secondaire dans le canvas */
+.ldot-secondary {
+  border: 3px dashed rgba(255,255,255,.6) !important;
+  filter: blur(1px) !important;
+}
+
+/* ═══════════════════════ DOCS CHECK ═══════════════════════ */
+.docs-check-label {
+  display: flex; align-items: center; gap: 14px;
+  background: var(--primary-lt);
+  border: 2px solid var(--primary);
+  border-radius: 12px; padding: 14px 18px;
+  cursor: pointer; user-select: none;
+  font-size: 14px; font-weight: 600; color: var(--primary-dk);
+  transition: background var(--tr), border-color var(--tr), transform .15s;
+}
+.docs-check-label:hover { background: #DDD6FE; transform: translateX(2px); }
+.docs-check-label.confirmed {
+  background: var(--green-lt);
+  border-color: var(--green);
+  color: #065F46;
+  cursor: default; transform: none;
+}
+.docs-check-box {
+  width: 28px; height: 28px; border-radius: 7px; flex-shrink: 0;
+  border: 2px solid var(--primary); background: #fff;
+  display: flex; align-items: center; justify-content: center;
+  transition: background var(--tr), border-color var(--tr);
+}
+.docs-check-label.confirmed .docs-check-box {
+  background: var(--green); border-color: var(--green);
+}
+
+/* ═══════════════════════ DRAG & DROP Q9 ═══════════════════════ */
+.dnd-sentence {
+  font-size: 15px; line-height: 2.4; color: var(--text);
+  background: var(--grey-bg); border: 1.5px solid var(--grey-bd);
+  border-radius: 10px; padding: 16px 20px; margin-bottom: 14px;
+}
+.dnd-slot {
+  display: inline-block;
+  min-width: 110px; height: 30px;
+  border-bottom: 2.5px dashed var(--primary);
+  background: #F5F3FF; border-radius: 4px;
+  vertical-align: middle; margin: 0 4px;
+  text-align: center; line-height: 30px;
+  font-weight: 700; color: var(--primary-dk);
+  font-size: 13.5px; padding: 0 6px;
+  transition: background .2s, border-color .2s;
+  cursor: default;
+}
+.dnd-slot.filled {
+  background: var(--primary-lt);
+  border-bottom-style: solid;
+  border-color: var(--primary);
+}
+.dnd-slot.drag-over {
+  background: #DDD6FE;
+  border-color: var(--accent);
+}
+.dnd-slot.correct { background: #DCFCE7; border-color: var(--green); color: #065F46; }
+.dnd-slot.wrong   { background: #FEE2E2; border-color: #EF4444; color: #B91C1C; }
+
+.dnd-words {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  margin-bottom: 16px;
+}
+.dnd-word {
+  background: #fff; border: 2px solid var(--primary);
+  border-radius: 8px; padding: 6px 14px;
+  font-size: 13px; font-weight: 700; color: var(--primary-dk);
+  cursor: grab; user-select: none;
+  transition: transform .15s, box-shadow .15s, opacity .2s;
+}
+.dnd-word:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(124,58,237,.2); }
+.dnd-word:active { cursor: grabbing; }
+.dnd-word.used { opacity: .35; cursor: not-allowed; pointer-events: none; }
+
+/* ═══════════════════════ NUANCIER RANGE HIGHLIGHT ═══════════════════════ */
+.ral-card.in-range {
+  border: 2.5px solid var(--orange) !important;
+  box-shadow: 0 0 0 3px rgba(234,88,12,.18);
+  transform: translateY(-2px);
+}
+.ral-card.in-range .ral-code {
+  color: var(--orange-dk, #b45309) !important;
+  font-weight: 800;
+}
+.ral-card.out-range {
+  opacity: .45;
+  filter: grayscale(.4);
+}
+
+/* ═══════════════════════ RESPONSIVE ═══════════════════════ */
+@media(max-width:576px){
+  .compare-grid,.sw-grid,.flag-row,.sliders-row { grid-template-columns:1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══════ ANIMATED BACKGROUND ORBS ══════ -->
+<canvas id="bg-canvas"></canvas>
+<div class="bg-overlay"></div>
+
+<!-- ══════ PAGE D'ACCUEIL ══════ -->
+<div id="splash-screen" style="
+  position:fixed; inset:0; z-index:999;
+  display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  padding:24px; text-align:center;
+">
+  <!-- Carte d'accueil -->
+  <div style="
+    background:rgba(255,255,255,0.06);
+    backdrop-filter:blur(24px);
+    border:1px solid rgba(255,255,255,0.15);
+    border-radius:20px;
+    padding:44px 40px 40px;
+    max-width:520px; width:100%;
+    box-shadow:0 8px 48px rgba(0,0,0,0.4);
+  ">
+    <!-- Badge -->
+    <div style="font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+      color:rgba(255,255,255,.5);margin-bottom:16px;">
+      Seconde CAP IMTB · Sciences Physiques · Séquence 5
+    </div>
+
+    <!-- Icône lumière -->
+    <div style="font-size:3.5rem;margin-bottom:16px;line-height:1;">💡</div>
+
+    <!-- Titre -->
+    <h1 style="font-size:clamp(1.4rem,4vw,2rem);font-weight:800;color:#fff;
+      margin-bottom:8px;line-height:1.25;
+      text-shadow:0 2px 20px rgba(124,58,237,.6);">
+      Synthèse additive<br>des couleurs
+    </h1>
+    <div style="font-size:14px;color:rgba(255,255,255,.65);margin-bottom:8px;">
+      Activité n°3
+    </div>
+
+    <!-- Séparateur -->
+    <div style="width:48px;height:3px;border-radius:2px;
+      background:linear-gradient(90deg,var(--primary),var(--accent));
+      margin:20px auto;"></div>
+
+    <!-- Description -->
+    <p style="font-size:14px;color:rgba(255,255,255,.75);line-height:1.75;margin-bottom:28px;">
+      Pourquoi la lumière ne se mélange-t-elle pas<br>comme la peinture ?
+    </p>
+
+    <!-- Infos activité -->
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:32px;">
+      <div style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);
+        border-radius:8px;padding:8px 16px;font-size:12px;color:rgba(255,255,255,.7);">
+        <i class="bi bi-clock me-1"></i>3 parties
+      </div>
+      <div style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);
+        border-radius:8px;padding:8px 16px;font-size:12px;color:rgba(255,255,255,.7);">
+        <i class="bi bi-patch-question me-1"></i>8 questions
+      </div>
+      <div style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);
+        border-radius:8px;padding:8px 16px;font-size:12px;color:rgba(255,255,255,.7);">
+        <i class="bi bi-sliders me-1"></i>Simulateur interactif
+      </div>
+    </div>
+
+    <!-- Bouton démarrer -->
+    <div style="display:flex;flex-direction:column;align-items:center;gap:12px;">
+      <button onclick="startActivity()" style="
+        background:linear-gradient(135deg,var(--primary),var(--accent));
+        color:#fff;border:none;border-radius:12px;
+        padding:16px 48px;font-size:1.1rem;font-weight:800;
+        cursor:pointer;font-family:'Open Sans',sans-serif;
+        box-shadow:0 6px 28px rgba(124,58,237,.45);
+        transition:transform .2s ease, box-shadow .2s ease;
+        letter-spacing:.03em;
+        display:inline-flex;align-items:center;gap:10px;"
+      onmouseover="this.style.transform='translateY(-3px)';this.style.boxShadow='0 10px 36px rgba(124,58,237,.6)'"
+      onmouseout="this.style.transform='';this.style.boxShadow='0 6px 28px rgba(124,58,237,.45)'">
+        <i class="bi bi-play-circle-fill" style="font-size:1.2rem;"></i>
+        Nouvelle activité
+      </button>
+
+      <button id="btn-resume" onclick="resumeActivity()" style="display:none;
+        background:rgba(16,185,129,.15);
+        color:#6ee7b7;border:1.5px solid rgba(16,185,129,.4);border-radius:12px;
+        padding:12px 32px;font-size:.95rem;font-weight:700;
+        cursor:pointer;font-family:'Open Sans',sans-serif;
+        transition:transform .2s ease, background .2s ease;
+        display:none;align-items:center;gap:10px;"
+      onmouseover="this.style.background='rgba(16,185,129,.25)'"
+      onmouseout="this.style.background='rgba(16,185,129,.15)'">
+        <i class="bi bi-arrow-clockwise" style="font-size:1rem;"></i>
+        Reprendre — <span id="resume-pct"></span>
+      </button>
+    </div>
+
+    <!-- Signature -->
+    <div style="font-size:11px;color:rgba(255,255,255,.3);margin-top:28px;">
+      M. BEN AHMED — Lycée Léon Chiris, Grasse
+    </div>
+  </div>
+</div>
+
+<div class="page-wrap" id="page-wrap" style="display:none;">
+
+<!-- ══════ HEADER ══════ -->
+<div class="page-header">
+  <div class="container">
+    <div class="header-eyebrow">Seconde CAP IMTB · Sciences Physiques · Séquence 5</div>
+    <h1 class="header-title"><i class="bi bi-lightbulb-fill me-2" style="opacity:.85"></i>Activité n°3 — Synthèse additive des couleurs</h1>
+    <div class="header-sub">Lycée Léon Chiris — M. Ben Ahmed</div>
+    <div>
+      <span class="comp-pill pill-app">APP</span>
+      <span class="comp-pill pill-rea">REA</span>
+      <span class="comp-pill pill-ana">ANA</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ PROGRESS ══════ -->
+<div class="progress-strip">
+  <div class="container">
+    <div class="d-flex align-items-center gap-3">
+      <span class="progress-label" id="prog-lbl">0 / 8 validées</span>
+      <div class="prog-bar-wrap"><div class="prog-bar-fill" id="prog-bar"></div></div>
+      <span class="progress-pct" id="prog-pct">0 %</span>
+    </div>
+  </div>
+</div>
+
+<div class="container py-4">
+
+<!-- ══════════════════════════════════════
+     ACCROCHE
+══════════════════════════════════════ -->
+<div class="accroche mb-3">
+  <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap;">
+    <div style="flex:1;min-width:220px;">
+      <div class="accroche-title"><i class="bi bi-palette-fill me-2"></i>Le paradoxe du peintre en bâtiment &nbsp;👨‍🎨</div>
+      <div class="accroche-body">
+        En atelier, vous savez que mélanger de la peinture <strong>rouge</strong> et <strong>verte</strong> donne une teinte marron/kaki.<br>
+        Pourtant, superposer une <strong>lumière rouge</strong> et une <strong>lumière verte</strong> sur un mur blanc donne une couleur très différente !<br>
+        <em>Que va-t-il se passer selon vous ?</em>
+      </div>
+    </div>
+    <div style="flex-shrink:0;text-align:center;">
+      <img src="https://png.pngtree.com/png-clipart/20250510/original/pngtree-vibrant-explosion-of-colorful-paint-splashes-png-image_20948690.png"
+           alt="Explosion de couleurs"
+           style="width:clamp(120px,22vw,190px);filter:drop-shadow(0 4px 18px rgba(0,0,0,.25));
+                  transition:transform .3s ease;"
+           onmouseover="this.style.transform='scale(1.06) rotate(-2deg)'"
+           onmouseout="this.style.transform=''">
+    </div>
+  </div>
+</div>
+
+<div class="problematique mb-4">
+  <span style="font-size:1.2rem;flex-shrink:0;">🔍</span>
+  <span><strong>Problématique :</strong> Pourquoi la lumière ne se mélange-t-elle pas comme la peinture ?</span>
+</div>
+
+<!-- ══════════════════════════════════════
+     PARTIE A
+══════════════════════════════════════ -->
+<div class="g-card mb-4" id="section-A">
+  <div class="sec-head" id="header-A">
+    <div class="sec-num">A</div>
+    <span>Comprendre les documents</span>
+    <i class="bi bi-check-circle-fill ms-auto" id="icon-A" style="display:none;font-size:1.2rem;"></i>
+  </div>
+  <div id="hist-A" class="history-block px-3" style="display:none;"></div>
+  <div class="card-pad">
+
+    <!-- LIGNE 1 : Doc 1 (gauche) | Cercle chromatique (droite) -->
+    <div class="docs-top-grid mb-3">
+
+      <!-- Doc 1 -->
+      <div class="docs-col">
+        <div class="doc-tag"><i class="bi bi-file-text me-1"></i>Doc. 1 — Mélange de matière et synthèse additive</div>
+        <div class="doc1-text">
+          <p>
+            En peinture, mélanger du rouge et du vert donne du marron. Plus on mélange de couleurs,
+            plus le résultat s'assombrit. En mélangeant toutes les couleurs de peinture, on obtient
+            du <strong>noir</strong>. Ce mélange de matière s'appelle la <strong>synthèse soustractive</strong>.
+            Les couleurs primaires utilisées en peinture sont le <span style="color:#e03030;font-weight:700;">rouge</span>,
+            le <span style="color:#b45309;font-weight:700;">jaune</span> et le <span style="color:#2563eb;font-weight:700;">bleu</span>.
+          </p>
+          <div class="doc1-separator"><i class="bi bi-arrow-down-circle-fill"></i></div>
+          <p>
+            Pour la <strong>lumière</strong>, c'est différent : on <strong>superpose</strong> des
+            <strong>rayonnements</strong> colorés. Plus on superpose de rayonnements, plus le résultat est <strong>clair</strong>.
+            Superposer tous les rayonnements donne de la <strong>lumière blanche</strong>.
+            Ce procédé s'appelle la <strong>synthèse additive</strong>.
+            On l'utilise dans les <strong>écrans</strong>, les <strong>projecteurs</strong>
+            et les <strong>éclairages de chantier</strong>.
+          </p>
+          <div class="doc1-metier">
+            <i class="bi bi-building me-2" style="color:var(--primary);font-size:1rem;"></i>
+            <span><strong>Lien métier :</strong> Le code couleur d'une peinture (ex. RAL 3020) correspond
+            à un mélange de pigments (synthèse soustractive). Sur un écran, cette couleur est reproduite
+            en superposant des lumières — c'est la synthèse additive.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cercle chromatique -->
+      <div class="docs-col">
+        <div class="doc-tag"><i class="bi bi-circle-half me-1"></i>Doc. 1b — Cercle chromatique d'Itten</div>
+        <div style="background:#FAFAFA;border:1px solid var(--grey-bd);border-left:4px solid #B45309;border-radius:10px;padding:16px 18px;height:calc(100% - 36px);">
+          <div class="alert-violet mb-3" style="font-size:12.5px;">
+            <i class="bi bi-info-circle me-1"></i>
+            Outil de référence du peintre pour les couleurs primaires, secondaires et complémentaires de la <em>peinture</em>.
+          </div>
+          <div style="text-align:center;margin-bottom:12px;">
+            <img src="https://www.chambaud-abstrait.com/wp-content/uploads/2022/12/Cercle-chromatique-itten.png"
+                 alt="Cercle chromatique de Itten"
+                 style="width:min(190px,100%);border-radius:50%;box-shadow:0 4px 16px rgba(0,0,0,.15);"
+                 onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+            <div style="display:none;width:180px;height:180px;border-radius:50%;background:conic-gradient(red,yellow,green,cyan,blue,magenta,red);margin:auto;"></div>
+            <div style="font-size:11px;color:var(--muted);margin-top:6px;">Cercle chromatique d'Itten (peinture)</div>
+          </div>
+          <ul style="padding-left:18px;font-size:13px;">
+            <li><span style="color:#B45309;font-weight:600;">Primaires</span> : Rouge · Jaune · Bleu</li>
+            <li><span style="color:#065F46;font-weight:600;">Secondaires</span> : mélange de 2 primaires</li>
+            <li><span style="color:#4C1D95;font-weight:600;">Complémentaires</span> : couleurs opposées</li>
+          </ul>
+          <p style="font-size:12px;color:var(--muted);margin-top:8px;margin-bottom:0;">
+            <em>→ Ces règles s'appliquent-elles aussi à la lumière ?</em>
+          </p>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- LIGNE 2 : Doc 2 pleine largeur -->
+    <div style="background:#FAFAFA;border:1px solid var(--grey-bd);border-left:4px solid var(--accent);border-radius:10px;padding:16px 20px;margin-bottom:4px;">
+      <div class="doc-tag" style="background:var(--accent-lt);color:var(--accent-dk);"><i class="bi bi-display me-1"></i>Doc. 2 — Comment fonctionne un écran ?</div>
+      <p style="font-size:14px; margin-bottom:10px;">
+        Chaque pixel d'un écran est composé de <strong>3 sous-pixels</strong> :
+        un <span style="color:#e03030;font-weight:700;">Rouge (R)</span>,
+        un <span style="color:#16a34a;font-weight:700;">Vert (V)</span>
+        et un <span style="color:#2563eb;font-weight:700;">Bleu (B)</span>.<br>
+        Chaque sous-pixel peut avoir <strong>256 niveaux d'intensité</strong> différents,
+        allant de <strong>0</strong> (éteint) à <strong>255</strong> (intensité maximale).
+      </p>
+      <div class="d-flex align-items-center gap-3 p-3 rounded" style="background:#060412;color:#e2e8f0;font-size:13px;">
+        <div style="display:grid;grid-template-columns:repeat(3,16px);gap:2px;flex-shrink:0;">
+          <div style="width:16px;height:16px;border-radius:3px;background:#ff4444;"></div>
+          <div style="width:16px;height:16px;border-radius:3px;background:#44ff66;"></div>
+          <div style="width:16px;height:16px;border-radius:3px;background:#4466ff;"></div>
+          <div style="width:16px;height:16px;border-radius:3px;background:#ff4444;opacity:.3;"></div>
+          <div style="width:16px;height:16px;border-radius:3px;background:#111;"></div>
+          <div style="width:16px;height:16px;border-radius:3px;background:#4466ff;opacity:.5;"></div>
+          <div style="width:16px;height:16px;border-radius:3px;background:#111;"></div>
+          <div style="width:16px;height:16px;border-radius:3px;background:#44ff66;opacity:.7;"></div>
+          <div style="width:16px;height:16px;border-radius:3px;background:#111;"></div>
+        </div>
+        <span>Zoom sur un pixel :<br>
+          <span style="color:#FC8181;font-weight:700;">● Rouge</span> &nbsp;
+          <span style="color:#68D391;font-weight:700;">● Vert</span> &nbsp;
+          <span style="color:#76A9FA;font-weight:700;">● Bleu</span><br>
+          Chaque sous-pixel : <strong>256 intensités possibles</strong> (de 0 à 255)
+        </span>
+      </div>
+      <div class="mt-2 p-3 rounded" style="background:var(--grey-bg);border:1px solid var(--grey-bd);font-size:13.5px;">
+        <i class="bi bi-building me-1" style="color:var(--primary);"></i>
+        <strong>Lien avec votre métier :</strong> Quand votre patron commande une peinture « RAL 3020 rouge tomate », ce code correspond à des pigments. Sur l'écran de son téléphone, cette même couleur est reproduite en combinant les 3 sous-pixels RVB.
+      </div>
+    </div>
+
+    <hr class="my-3">
+
+    <!-- Q1 QCM -->
+    <!-- Encoche documents -->
+    <div id="docs-check-wrap" style="margin-bottom:18px;">
+      <label class="docs-check-label" id="docs-check-label" onclick="confirmDocs()">
+        <div class="docs-check-box" id="docs-check-box">
+          <i class="bi bi-check2" id="docs-check-icon" style="display:none;font-size:1rem;color:#fff;"></i>
+        </div>
+        <span>J'ai bien lu les documents 1, 1b et 2 — je suis prêt(e) à répondre aux questions</span>
+      </label>
+    </div>
+
+    <!-- Questions masquées jusqu'à confirmation -->
+    <div id="questions-A-wrap" style="display:none;">
+
+    <div class="q-acc" id="acc-1">
+      <div class="q-hdr unlocked" id="qh-1" onclick="toggleQ(1)">
+        <div class="q-num">1</div>
+        <div class="q-title">D'après le <strong>Doc. 1</strong>, qu'est-ce que la <strong>synthèse additive</strong> ?</div>
+        <span class="q-comp tag-app ms-2">APP</span>
+        <i class="bi bi-chevron-down ms-2 q-icon-lock" id="chv-1"></i>
+        <i class="bi bi-check-circle-fill q-icon-check" id="chk-1"></i>
+      </div>
+      <div class="q-body" id="qb-1">
+        <p class="text-muted mb-2" style="font-size:13px;"><em>Sélectionnez toutes les propositions correctes. Plusieurs réponses peuvent être justes.</em></p>
+        <div class="qcm-grid" id="qcm-1">
+          <div class="qcm-item" data-val="A">
+            <div class="qcm-letter">A</div>
+            <div class="qcm-text">C'est un procédé qui consiste à <strong>mélanger des pigments</strong> pour obtenir de nouvelles couleurs de peinture.</div>
+          </div>
+          <div class="qcm-item" data-val="B">
+            <div class="qcm-letter">B</div>
+            <div class="qcm-text">C'est un procédé qui consiste à <strong>superposer des lumières colorées</strong> pour obtenir de nouvelles couleurs.</div>
+          </div>
+          <div class="qcm-item" data-val="C">
+            <div class="qcm-letter">C</div>
+            <div class="qcm-text">Plus on additionne de lumières colorées, plus la couleur obtenue est <strong>claire</strong>.</div>
+          </div>
+          <div class="qcm-item" data-val="D">
+            <div class="qcm-letter">D</div>
+            <div class="qcm-text">Additionner toutes les lumières en proportions égales donne du <strong>noir</strong>.</div>
+          </div>
+          <div class="qcm-item" data-val="E">
+            <div class="qcm-letter">E</div>
+            <div class="qcm-text">La synthèse additive est utilisée dans les <strong>écrans, projecteurs et éclairages</strong>.</div>
+          </div>
+          <div class="qcm-item" data-val="F">
+            <div class="qcm-letter">F</div>
+            <div class="qcm-text">La synthèse additive est le même procédé que la synthèse <strong>soustractive</strong> utilisée en peinture.</div>
+          </div>
+        </div>
+        <div id="fb-1"></div>
+        <button class="btn-val" onclick="validateQ(1,'qcm',['B','C','E'])"><i class="bi bi-check2"></i>Valider</button>
+      </div>
+    </div>
+
+    <!-- Q2 -->
+    <div class="q-acc hidden-q" id="acc-2">
+      <div class="q-hdr locked" id="qh-2">
+        <div class="q-num">2</div>
+        <div class="q-title"><strong>Cocher</strong> les couleurs primaires de la <strong>lumière</strong> (synthèse additive) — attention : ce n'est pas forcément les mêmes qu'en peinture !</div>
+        <span class="q-comp tag-app ms-2">APP</span>
+        <i class="bi bi-lock q-icon-lock" id="chv-2"></i>
+        <i class="bi bi-check-circle-fill q-icon-check" id="chk-2"></i>
+      </div>
+      <div class="q-body" id="qb-2">
+        <p class="text-muted mb-1" style="font-size:13px;"><em>Rappel peinture (soustractive) : Cyan, Magenta, Jaune. Cochez celles qui concernent la <strong>lumière</strong>.</em></p>
+        <div class="check-grp" id="cg-2">
+          <label class="chk-item"><input type="checkbox" value="Rouge" onchange="styleChk(this)"><span style="color:#e03030;">● Rouge</span></label>
+          <label class="chk-item"><input type="checkbox" value="Vert"  onchange="styleChk(this)"><span style="color:#16a34a;">● Vert</span></label>
+          <label class="chk-item"><input type="checkbox" value="Bleu"  onchange="styleChk(this)"><span style="color:#2563eb;">● Bleu</span></label>
+          <label class="chk-item"><input type="checkbox" value="Blanc" onchange="styleChk(this)">Blanc</label>
+          <label class="chk-item"><input type="checkbox" value="Jaune" onchange="styleChk(this)"><span style="color:#ca8a04;">● Jaune</span></label>
+          <label class="chk-item"><input type="checkbox" value="Cyan"  onchange="styleChk(this)"><span style="color:#0891b2;">● Cyan</span></label>
+          <label class="chk-item"><input type="checkbox" value="Magenta" onchange="styleChk(this)"><span style="color:#a21caf;">● Magenta</span></label>
+        </div>
+        <div id="fb-2"></div>
+        <button class="btn-val" onclick="validateQ(2,'check',['Rouge','Vert','Bleu'])"><i class="bi bi-check2"></i>Valider</button>
+      </div>
+    </div>
+
+    <!-- Q3 -->
+    <div class="q-acc hidden-q" id="acc-3">
+      <div class="q-hdr locked" id="qh-3">
+        <div class="q-num">3</div>
+        <div class="q-title">D'après le <strong>Doc. 2</strong>, <strong>calculer</strong> et justifier combien de couleurs différentes peut afficher un écran.</div>
+        <span class="q-comp tag-ana ms-2">ANA</span>
+        <i class="bi bi-lock q-icon-lock" id="chv-3"></i>
+        <i class="bi bi-check-circle-fill q-icon-check" id="chk-3"></i>
+      </div>
+      <div class="q-body" id="qb-3">
+        <p class="text-muted mb-2" style="font-size:13px;"><em>Aidez-vous du Doc. 2 : combien de sous-pixels ? Combien d'intensités chacun ? Faites le calcul.</em></p>
+        <div class="d-flex align-items-center gap-3">
+          <span style="font-size:14px; font-weight:600; color:var(--text); white-space:nowrap;">Résultat :</span>
+          <input class="qa" type="number" id="ans-3" placeholder="…" style="max-width:180px; font-size:1.05rem; font-weight:700; text-align:center;">
+          <span style="font-size:13px; color:var(--muted);">couleurs possibles</span>
+        </div>
+        <div id="fb-3"></div>
+        <button class="btn-val" onclick="validateQ(3,'q3')"><i class="bi bi-check2"></i>Valider</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PARTIE B — SIMULATEUR
+══════════════════════════════════════ -->
+<div class="g-card mb-4 sec-locked" id="section-B">
+  <div class="sec-head" id="header-B">
+    <div class="sec-num">B</div>
+    <span>Expérimenter avec le simulateur</span>
+    <i class="bi bi-check-circle-fill ms-auto" id="icon-B" style="display:none;font-size:1.2rem;"></i>
+  </div>
+  <div id="hist-B" class="history-block px-3" style="display:none;"></div>
+  <div class="card-pad">
+
+    <div class="doc-tag"><i class="bi bi-brightness-high me-1"></i>Simulateur — Superposition de lumières colorées</div>
+    <p style="font-size:13.5px;color:var(--muted);">
+      <strong>Deux façons d'utiliser le simulateur :</strong><br>
+      • <strong>Glisser</strong> les cercles lumineux pour les superposer ou les séparer.<br>
+      • <strong>Curseurs</strong> : régler l'intensité de chaque lumière (0 = éteinte · 255 = maximum).
+    </p>
+
+    <div class="sim-wrap">
+      <div class="sim-canvas" id="simCanvas">
+        <!-- Cercle secondaire : deux couches screen-blended identiques aux primaires -->
+        <div id="ld-s-wrap" style="display:none;position:absolute;pointer-events:none;">
+          <div class="ldot ldot-secondary" id="ld-s-a" style="position:absolute;left:0;top:0;cursor:default;"></div>
+          <div class="ldot ldot-secondary" id="ld-s-b" style="position:absolute;left:0;top:0;cursor:default;"></div>
+        </div>
+        <!-- Cercles primaires déplaçables -->
+        <div class="ldot" id="ld-r" style="left:70px;top:25px;"></div>
+        <div class="ldot" id="ld-v" style="left:20px;top:100px;"></div>
+        <div class="ldot" id="ld-b" style="left:130px;top:100px;"></div>
+        <!-- Indicateur blanc — visible uniquement en mode Q6 -->
+        <div id="white-indicator" style="display:none;position:absolute;top:8px;left:50%;transform:translateX(-50%);
+          background:rgba(255,255,255,0.95);color:#1a1a1a;border-radius:20px;
+          padding:4px 16px;font-size:12px;font-weight:700;letter-spacing:.05em;
+          box-shadow:0 2px 12px rgba(255,255,255,.5);white-space:nowrap;
+          animation:pulseWhite 1s ease-in-out infinite;">
+          ✓ BLANC obtenu — couleurs complémentaires !
+        </div>
+        <!-- Label couleur secondaire -->
+        <div id="sim-secondary-label" style="display:none;position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:rgba(255,255,255,.5);">
+          Faites glisser les cercles primaires sur ce cercle
+        </div>
+      </div>
+      <div class="sim-hint"><i class="bi bi-arrows-move me-1"></i>Glissez les cercles · Utilisez les curseurs pour l'intensité</div>
+      <div class="sliders-row">
+        <div class="sl-col">
+          <label class="lbl-r">🔴 Rouge</label>
+          <input type="range" id="sr" min="0" max="255" value="255" oninput="updateSim()">
+          <div class="sl-val" id="vr">255</div>
+        </div>
+        <div class="sl-col">
+          <label class="lbl-v">🟢 Vert</label>
+          <input type="range" id="sv" min="0" max="255" value="255" oninput="updateSim()">
+          <div class="sl-val" id="vv">255</div>
+        </div>
+        <div class="sl-col">
+          <label class="lbl-b">🔵 Bleu</label>
+          <input type="range" id="sb" min="0" max="255" value="255" oninput="updateSim()">
+          <div class="sl-val" id="vb">255</div>
+        </div>
+      </div>
+      <div class="result-bar">
+        <div class="res-swatch" id="swatch"></div>
+        <div>
+          <div class="res-name" id="color-name">Blanc</div>
+          <div class="res-code" id="color-code">RVB (255, 255, 255) — #FFFFFF</div>
+        </div>
+      </div>
+    </div>
+
+    <a class="btn-backup" href="https://phet.colorado.edu/sims/html/color-vision/latest/color-vision_fr.html" target="_blank">
+      <i class="bi bi-link-45deg"></i>Lien de secours : animation PhET « Vision des couleurs »
+    </a>
+
+    </div><!-- /questions-A-wrap -->
+
+    <hr class="my-4">
+
+    <!-- Q4 -->
+    <div class="q-acc" id="acc-4">
+      <div class="q-hdr unlocked" id="qh-4" onclick="toggleQ(4)">
+        <div class="q-num">4</div>
+        <div class="q-title"><strong>Compléter</strong> le tableau en réglant les curseurs sur 255 (allumé) ou 0 (éteint).</div>
+        <span class="q-comp tag-rea ms-2">REA</span>
+        <i class="bi bi-chevron-down ms-2 q-icon-lock" id="chv-4"></i>
+        <i class="bi bi-check-circle-fill q-icon-check" id="chk-4"></i>
+      </div>
+      <div class="q-body" id="qb-4">
+        <p class="text-muted mb-2" style="font-size:13px;"><em>Pour chaque ligne, réglez les curseurs du simulateur, puis notez la couleur observée.</em></p>
+        <div style="overflow-x:auto;">
+          <table class="rtbl">
+            <thead><tr>
+              <th style="color:#FC8181;">🔴 Rouge</th>
+              <th style="color:#68D391;">🟢 Vert</th>
+              <th style="color:#76A9FA;">🔵 Bleu</th>
+              <th>Couleur perçue</th>
+            </tr></thead>
+            <tbody>
+              <tr><td class="s-on">✓ 255</td><td class="s-off">— 0</td><td class="s-off">— 0</td><td><input type="text" class="tbl-a" data-idx="0" placeholder="…"></td></tr>
+              <tr><td class="s-off">— 0</td><td class="s-on">✓ 255</td><td class="s-off">— 0</td><td><input type="text" class="tbl-a" data-idx="1" placeholder="…"></td></tr>
+              <tr><td class="s-off">— 0</td><td class="s-off">— 0</td><td class="s-on">✓ 255</td><td><input type="text" class="tbl-a" data-idx="2" placeholder="…"></td></tr>
+              <tr><td class="s-on">✓ 255</td><td class="s-on">✓ 255</td><td class="s-off">— 0</td><td><input type="text" class="tbl-a" data-idx="3" placeholder="…"></td></tr>
+              <tr><td class="s-on">✓ 255</td><td class="s-off">— 0</td><td class="s-on">✓ 255</td><td><input type="text" class="tbl-a" data-idx="4" placeholder="…"></td></tr>
+              <tr><td class="s-off">— 0</td><td class="s-on">✓ 255</td><td class="s-on">✓ 255</td><td><input type="text" class="tbl-a" data-idx="5" placeholder="…"></td></tr>
+              <tr><td class="s-on">✓ 255</td><td class="s-on">✓ 255</td><td class="s-on">✓ 255</td><td><input type="text" class="tbl-a" data-idx="6" placeholder="…"></td></tr>
+              <tr><td class="s-off">— 0</td><td class="s-off">— 0</td><td class="s-off">— 0</td><td><input type="text" class="tbl-a" data-idx="7" placeholder="…"></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div id="fb-4"></div>
+        <button class="btn-val" onclick="validateQ(4,'table')"><i class="bi bi-check2"></i>Valider le tableau</button>
+      </div>
+    </div>
+
+    <!-- Q5 -->
+    <div class="q-acc mt-2 hidden-q" id="acc-5">
+      <div class="q-hdr locked" id="qh-5">
+        <div class="q-num">5</div>
+        <div class="q-title"><strong>Conclure</strong> : cocher les 3 couleurs secondaires de la synthèse additive.</div>
+        <span class="q-comp tag-app ms-2">APP</span>
+        <i class="bi bi-lock q-icon-lock" id="chv-5"></i>
+        <i class="bi bi-check-circle-fill q-icon-check" id="chk-5"></i>
+      </div>
+      <div class="q-body" id="qb-5">
+        <!-- Tableau Q4 en lecture seule pour référence -->
+        <div class="ref-tableau mb-3" id="ref-tbl-4">
+          <div style="font-size:12px;font-weight:700;color:var(--primary);text-transform:uppercase;letter-spacing:.07em;margin-bottom:6px;">
+            <i class="bi bi-table me-1"></i>Votre tableau (Q4) — pour vous aider
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="rtbl rtbl-readonly">
+              <thead><tr>
+                <th style="color:#FC8181;">🔴 Rouge</th>
+                <th style="color:#68D391;">🟢 Vert</th>
+                <th style="color:#76A9FA;">🔵 Bleu</th>
+                <th>Couleur perçue</th>
+              </tr></thead>
+              <tbody id="ref-tbl-body">
+                <tr><td class="s-on">✓ 255</td><td class="s-off">— 0</td><td class="s-off">— 0</td><td class="ref-ans" data-idx="0" style="font-style:italic;color:var(--muted);">—</td></tr>
+                <tr><td class="s-off">— 0</td><td class="s-on">✓ 255</td><td class="s-off">— 0</td><td class="ref-ans" data-idx="1" style="font-style:italic;color:var(--muted);">—</td></tr>
+                <tr><td class="s-off">— 0</td><td class="s-off">— 0</td><td class="s-on">✓ 255</td><td class="ref-ans" data-idx="2" style="font-style:italic;color:var(--muted);">—</td></tr>
+                <tr><td class="s-on">✓ 255</td><td class="s-on">✓ 255</td><td class="s-off">— 0</td><td class="ref-ans" data-idx="3" style="font-style:italic;color:var(--muted);">—</td></tr>
+                <tr><td class="s-on">✓ 255</td><td class="s-off">— 0</td><td class="s-on">✓ 255</td><td class="ref-ans" data-idx="4" style="font-style:italic;color:var(--muted);">—</td></tr>
+                <tr><td class="s-off">— 0</td><td class="s-on">✓ 255</td><td class="s-on">✓ 255</td><td class="ref-ans" data-idx="5" style="font-style:italic;color:var(--muted);">—</td></tr>
+                <tr><td class="s-on">✓ 255</td><td class="s-on">✓ 255</td><td class="s-on">✓ 255</td><td class="ref-ans" data-idx="6" style="font-style:italic;color:var(--muted);">—</td></tr>
+                <tr><td class="s-off">— 0</td><td class="s-off">— 0</td><td class="s-off">— 0</td><td class="ref-ans" data-idx="7" style="font-style:italic;color:var(--muted);">—</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <p class="text-muted mb-2" style="font-size:13px;"><em>Aidez-vous de votre tableau (Q4). Sélectionnez exactement 3 couleurs.</em></p>
+        <div class="check-grp" id="cg-5">
+          <label class="chk-item"><input type="checkbox" value="Rouge"   onchange="styleChk(this)"><span style="color:#e03030;">● Rouge</span></label>
+          <label class="chk-item"><input type="checkbox" value="Vert"    onchange="styleChk(this)"><span style="color:#16a34a;">● Vert</span></label>
+          <label class="chk-item"><input type="checkbox" value="Bleu"    onchange="styleChk(this)"><span style="color:#2563eb;">● Bleu</span></label>
+          <label class="chk-item"><input type="checkbox" value="Jaune"   onchange="styleChk(this)"><span style="color:#ca8a04;">● Jaune</span></label>
+          <label class="chk-item"><input type="checkbox" value="Cyan"    onchange="styleChk(this)"><span style="color:#0891b2;">● Cyan</span></label>
+          <label class="chk-item"><input type="checkbox" value="Magenta" onchange="styleChk(this)"><span style="color:#a21caf;">● Magenta</span></label>
+          <label class="chk-item"><input type="checkbox" value="Blanc"   onchange="styleChk(this)">Blanc</label>
+          <label class="chk-item"><input type="checkbox" value="Noir"    onchange="styleChk(this)">Noir</label>
+        </div>
+        <div id="fb-5"></div>
+        <button class="btn-val" onclick="validateQ(5,'check',['Jaune','Cyan','Magenta'])"><i class="bi bi-check2"></i>Valider</button>
+      </div>
+    </div>
+
+    <!-- Q6 -->
+    <div class="q-acc mt-2 hidden-q" id="acc-6">
+      <div class="q-hdr locked" id="qh-6">
+        <div class="q-num">6</div>
+        <div class="q-title"><strong>Donner</strong> les 3 couples de couleurs complémentaires de la lumière. (Addition → blanc)</div>
+        <span class="q-comp tag-ana ms-2">ANA</span>
+        <i class="bi bi-lock q-icon-lock" id="chv-6"></i>
+        <i class="bi bi-check-circle-fill q-icon-check" id="chk-6"></i>
+      </div>
+      <div class="q-body" id="qb-6">
+        <p style="font-size:13.5px;margin-bottom:14px;">
+          Deux couleurs sont <strong>complémentaires</strong> si leur addition donne du <strong>blanc</strong>.<br>
+          <em style="color:var(--muted);font-size:13px;">Utilisez le simulateur pour vérifier chaque couple : choisissez une couleur secondaire ci-dessous, puis faites glisser les cercles primaires sur le cercle coloré.</em>
+        </p>
+
+        <!-- Sélecteur de couleur secondaire -->
+        <div class="secondary-selector">
+          <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:10px;">
+            <i class="bi bi-circle-fill me-1" style="color:var(--primary);"></i>
+            Choisir la couleur secondaire à afficher dans le simulateur :
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="sec-btn" id="sec-jaune"   onclick="showSecondary('jaune')"
+              style="background:#facc15;color:#1a1a1a;">
+              🟡 Jaune
+            </button>
+            <button class="sec-btn" id="sec-cyan"    onclick="showSecondary('cyan')"
+              style="background:#06b6d4;color:#fff;">
+              🩵 Cyan
+            </button>
+            <button class="sec-btn" id="sec-magenta" onclick="showSecondary('magenta')"
+              style="background:#d946ef;color:#fff;">
+              🟣 Magenta
+            </button>
+            <button class="sec-btn sec-btn-off" id="sec-off" onclick="showSecondary(null)"
+              style="background:var(--grey-bg);color:var(--muted);border:1.5px solid var(--grey-bd);">
+              ✕ Masquer
+            </button>
+          </div>
+          <!-- Instruction contextuelle -->
+          <div id="sec-instruction" style="display:none;margin-top:12px;background:#0B1120;border-radius:8px;padding:10px 14px;font-size:13px;color:rgba(255,255,255,.75);">
+            <i class="bi bi-hand-index-thumb me-1"></i>
+            Le cercle <strong id="sec-instr-name" style="color:#fff;"></strong> est apparu dans le simulateur.
+            Faites glisser <strong id="sec-instr-primaries" style="color:#fff;"></strong> dessus
+            et observez si le résultat devient <strong style="color:#fff;">blanc</strong>.
+          </div>
+        </div>
+
+        <!-- Saisie des couples -->
+        <p class="text-muted mt-4 mb-2" style="font-size:13px;"><em>Notez les 3 couples complémentaires que vous avez découverts :</em></p>
+        <div class="pair-row"><label>Couple 1 :</label><input class="qa" type="text" placeholder="… et …" id="c6-1"></div>
+        <div class="pair-row"><label>Couple 2 :</label><input class="qa" type="text" placeholder="… et …" id="c6-2"></div>
+        <div class="pair-row"><label>Couple 3 :</label><input class="qa" type="text" placeholder="… et …" id="c6-3"></div>
+        <div id="fb-6"></div>
+        <button class="btn-val" onclick="validateQ(6,'q6')"><i class="bi bi-check2"></i>Valider</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PARTIE C — APPLICATION MÉTIER
+══════════════════════════════════════ -->
+<div class="g-card mb-4 sec-locked" id="section-C">
+  <div class="sec-head" id="header-C">
+    <div class="sec-num">C</div>
+    <span>Application métier — Identifier et commander une couleur</span>
+    <i class="bi bi-check-circle-fill ms-auto" id="icon-C" style="display:none;font-size:1.2rem;"></i>
+  </div>
+  <div id="hist-C" class="history-block px-3" style="display:none;"></div>
+  <div class="card-pad">
+
+    <!-- CONTEXTE PROFESSIONNEL -->
+    <div style="background:linear-gradient(135deg,#1E1B4B,#312E81);border-radius:12px;padding:18px 22px;margin-bottom:20px;color:#fff;">
+      <div style="font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.55);margin-bottom:8px;">
+        <i class="bi bi-briefcase-fill me-1"></i>Mise en situation professionnelle
+      </div>
+      <p style="font-size:14px;line-height:1.8;margin:0;color:rgba(255,255,255,.92);">
+        Lors d'un chantier de rénovation, votre chef vous demande de <strong>commander de la peinture</strong>
+        pour repeindre un équipement (portail, radiateur, canalisation). Vous observez la couleur
+        existante et vous devez identifier le bon code pour passer la commande.<br><br>
+        La démarche à suivre est la suivante :<br>
+        <span style="opacity:.85;">
+          <strong>1.</strong> Reproduire la couleur observée sur le simulateur<br>
+          <strong>2.</strong> Relever son code RVB<br>
+          <strong>3.</strong> Identifier le code RAL correspondant dans le nuancier<br>
+          <strong>4.</strong> Passer la commande au fournisseur
+        </span>
+      </p>
+    </div>
+
+    <!-- FLUX VISUEL -->
+    <div class="flux-row mb-4">
+      <div class="flux-step">
+        <div class="flux-icon" style="background:linear-gradient(135deg,var(--primary),var(--accent));">
+          <i class="bi bi-eye-fill"></i>
+        </div>
+        <div class="flux-label">Couleur<br>observée</div>
+      </div>
+      <div class="flux-arrow"><i class="bi bi-arrow-right-short"></i></div>
+      <div class="flux-step">
+        <div class="flux-icon" style="background:linear-gradient(135deg,#0369a1,#06b6d4);">
+          <i class="bi bi-sliders"></i>
+        </div>
+        <div class="flux-label">Code RVB<br>(simulateur)</div>
+      </div>
+      <div class="flux-arrow"><i class="bi bi-arrow-right-short"></i></div>
+      <div class="flux-step">
+        <div class="flux-icon" style="background:linear-gradient(135deg,#b45309,#f59e0b);">
+          <i class="bi bi-palette2"></i>
+        </div>
+        <div class="flux-label">Code RAL<br>(nuancier)</div>
+      </div>
+      <div class="flux-arrow"><i class="bi bi-arrow-right-short"></i></div>
+      <div class="flux-step">
+        <div class="flux-icon" style="background:linear-gradient(135deg,var(--green),#059669);">
+          <i class="bi bi-cart-check-fill"></i>
+        </div>
+        <div class="flux-label">Commande<br>fournisseur</div>
+      </div>
+    </div>
+
+    <!-- DOC 3 : La couleur à reproduire -->
+    <div class="doc-tag"><i class="bi bi-file-image me-1"></i>Doc. 3 — Couleur à identifier sur le chantier</div>
+    <p style="font-size:13.5px;color:var(--muted);margin-bottom:14px;">
+      Votre chef vous transmet la photo d'un portail métallique à repeindre.
+      Vous devez identifier sa couleur exacte pour commander la bonne peinture.
+    </p>
+
+    <!-- Couleur cible à reproduire (pastille mystère) -->
+    <div class="target-color-box" id="target-color-box">
+      <div class="target-swatch" id="target-swatch"></div>
+      <div class="target-info">
+        <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:4px;">Couleur à reproduire</div>
+        <div style="font-size:14px;font-weight:600;color:var(--text);" id="target-name">Portail métallique — Chantier Résidence Les Pins</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:4px;">Utilisez le simulateur (Partie B) pour reproduire cette teinte.</div>
+      </div>
+    </div>
+
+    <hr class="my-4">
+
+    <!-- Q7 : Couleur → RVB via simulateur -->
+    <div class="q-acc" id="acc-7">
+      <div class="q-hdr unlocked" id="qh-7" onclick="toggleQ(7)">
+        <div class="q-num">7</div>
+        <div class="q-title"><strong>Reproduire</strong> la couleur du Doc. 3 avec le simulateur, puis <strong>relever</strong> son code RVB.</div>
+        <span class="q-comp tag-rea ms-2">REA</span>
+        <i class="bi bi-chevron-down ms-2 q-icon-lock" id="chv-7"></i>
+        <i class="bi bi-check-circle-fill q-icon-check" id="chk-7"></i>
+      </div>
+      <div class="q-body" id="qb-7">
+        <p class="text-muted mb-3" style="font-size:13px;"><em>Réglez les curseurs du simulateur (Partie B) jusqu'à obtenir visuellement la même teinte que le Doc. 3. Puis saisissez les valeurs R, V, B affichées.</em></p>
+
+        <!-- Comparaison en temps réel -->
+        <div class="ral-compare" id="ral-compare">
+          <div class="ral-cmp-cell">
+            <div class="ral-cmp-swatch" id="cmp-target"></div>
+            <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-top:6px;">Couleur cible</div>
+          </div>
+          <div style="font-size:1.5rem;color:var(--grey-bd);">↔</div>
+          <div class="ral-cmp-cell">
+            <div class="ral-cmp-swatch" id="cmp-yours" style="background:#e5e7eb;"></div>
+            <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-top:6px;">Votre RVB</div>
+          </div>
+        </div>
+
+        <div class="d-flex gap-3 flex-wrap mt-3">
+          <div class="pair-row flex-grow-1"><label style="color:#e03030;">R =</label><input class="qa" type="number" min="0" max="255" placeholder="0 – 255" id="c7-r" oninput="previewRal();updateHexDisplay()"></div>
+          <div class="pair-row flex-grow-1"><label style="color:#16a34a;">V =</label><input class="qa" type="number" min="0" max="255" placeholder="0 – 255" id="c7-v" oninput="previewRal();updateHexDisplay()"></div>
+          <div class="pair-row flex-grow-1"><label style="color:#2563eb;">B =</label><input class="qa" type="number" min="0" max="255" placeholder="0 – 255" id="c7-b" oninput="previewRal();updateHexDisplay()"></div>
+        </div>
+
+        <!-- Code hexadécimal calculé automatiquement -->
+        <div id="hex-display-wrap" style="display:none;margin-top:14px;background:var(--grey-bg);border:1.5px solid var(--primary);border-radius:10px;padding:12px 16px;">
+          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:6px;">
+            <i class="bi bi-hash me-1"></i>Code hexadécimal correspondant
+          </div>
+          <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+            <div id="hex-color-preview" style="width:44px;height:44px;border-radius:8px;background:#e5e7eb;border:1px solid var(--grey-bd);flex-shrink:0;transition:background .2s;"></div>
+            <div>
+              <div id="hex-value" style="font-size:1.6rem;font-weight:800;color:var(--primary-dk);letter-spacing:.05em;font-family:monospace;">—</div>
+              <div style="font-size:12px;color:var(--muted);margin-top:2px;">
+                R=<span id="hex-r" style="font-weight:700;color:#e03030;">—</span> →
+                <span id="hex-r-val" style="font-family:monospace;font-weight:700;color:var(--primary-dk);">—</span> &nbsp;·&nbsp;
+                V=<span id="hex-g" style="font-weight:700;color:#16a34a;">—</span> →
+                <span id="hex-g-val" style="font-family:monospace;font-weight:700;color:var(--primary-dk);">—</span> &nbsp;·&nbsp;
+                B=<span id="hex-b" style="font-weight:700;color:#2563eb;">—</span> →
+                <span id="hex-b-val" style="font-family:monospace;font-weight:700;color:var(--primary-dk);">—</span>
+              </div>
+            </div>
+          </div>
+          <div style="font-size:12px;color:var(--muted);margin-top:8px;border-top:1px solid var(--grey-bd);padding-top:8px;">
+            <i class="bi bi-info-circle me-1"></i>
+            Ce code hexadécimal sera utilisé à la question suivante pour identifier le code RAL.
+          </div>
+        </div>
+
+        <div id="fb-7"></div>
+        <button class="btn-val" onclick="validateQ(7,'ral')"><i class="bi bi-check2"></i>Valider mon code RVB</button>
+      </div>
+    </div>
+
+    <!-- Q8 : RVB → RAL (identification dans le nuancier) -->
+    <div class="q-acc mt-2 hidden-q" id="acc-8">
+      <div class="q-hdr locked" id="qh-8">
+        <div class="q-num">8</div>
+        <div class="q-title"><strong>Saisir</strong> votre code RVB, puis <strong>identifier</strong> dans le nuancier la teinte RAL la plus proche.</div>
+        <span class="q-comp tag-ana ms-2">ANA</span>
+        <i class="bi bi-lock q-icon-lock" id="chv-8"></i>
+        <i class="bi bi-check-circle-fill q-icon-check" id="chk-8"></i>
+      </div>
+      <div class="q-body" id="qb-8">
+
+        <!-- Étape 1 : saisir le code hex trouvé en Q7 -->
+        <p style="font-size:13.5px;margin-bottom:6px;">
+          <strong>Étape 1</strong> — Saisissez le code hexadécimal que vous avez obtenu en Q7 :
+        </p>
+        <p class="text-muted mb-3" style="font-size:13px;"><em>Ce code va permettre d'identifier automatiquement les teintes RAL proches dans le nuancier.</em></p>
+
+        <div class="d-flex align-items-center gap-3 mb-3 flex-wrap">
+          <div class="pair-row" style="flex:0 0 auto;">
+            <label style="font-family:monospace;font-weight:800;font-size:1.1rem;color:var(--primary-dk);">#</label>
+            <input class="qa" type="text" id="q8-hex" maxlength="6"
+              placeholder="ex : 003A5D"
+              style="font-family:monospace;font-size:1.1rem;font-weight:700;letter-spacing:.08em;max-width:130px;text-transform:uppercase;"
+              oninput="this.value=this.value.toUpperCase().replace(/[^0-9A-F]/g,'');filterNuancier()">
+          </div>
+          <div id="q8-hex-preview" style="width:44px;height:44px;border-radius:8px;background:#e5e7eb;border:1px solid var(--grey-bd);flex-shrink:0;transition:background .2s;"></div>
+          <div id="q8-hex-label" style="font-size:13px;color:var(--muted);"></div>
+        </div>
+
+        <!-- Étape 2 : nuancier de bleus avec surlignage -->
+        <p style="font-size:13.5px;margin-bottom:6px;">
+          <strong>Étape 2</strong> — Les teintes dans l'intervalle de votre code sont surlignées. Sélectionnez la plus proche :
+        </p>
+        <div id="nuancier-hint" style="display:none;font-size:12.5px;color:var(--orange);background:var(--orange-lt);border:1px solid var(--orange);border-radius:8px;padding:8px 12px;margin-bottom:10px;">
+          <i class="bi bi-lightbulb me-1"></i>
+          <span id="nuancier-hint-txt"></span>
+        </div>
+        <div class="doc-tag mb-2"><i class="bi bi-palette2 me-1"></i>Nuancier RAL — Nuances de bleu (bâtiment)</div>
+
+        <div class="ral-grid" id="ral-nuancier" style="margin-bottom:14px;grid-template-columns:repeat(3,1fr);">
+          <div class="ral-card" data-hex="#1D334A" data-ral="5003" data-name="Bleu saphir">
+            <div class="ral-swatch" style="background:#1D334A;"></div>
+            <div class="ral-info"><div class="ral-code">RAL 5003</div><div class="ral-name">Bleu saphir</div></div>
+          </div>
+          <div class="ral-card" data-hex="#003A5D" data-ral="5011" data-name="Bleu acier">
+            <div class="ral-swatch" style="background:#003A5D;"></div>
+            <div class="ral-info"><div class="ral-code">RAL 5011</div><div class="ral-name">Bleu acier</div></div>
+          </div>
+          <div class="ral-card" data-hex="#00387B" data-ral="5002" data-name="Bleu outremer">
+            <div class="ral-swatch" style="background:#00387B;"></div>
+            <div class="ral-info"><div class="ral-code">RAL 5002</div><div class="ral-name">Bleu outremer</div></div>
+          </div>
+          <div class="ral-card" data-hex="#005387" data-ral="5017" data-name="Bleu signalisation">
+            <div class="ral-swatch" style="background:#005387;"></div>
+            <div class="ral-info"><div class="ral-code">RAL 5017</div><div class="ral-name">Bleu signalisation</div></div>
+          </div>
+          <div class="ral-card" data-hex="#0E294B" data-ral="5013" data-name="Bleu cobalt">
+            <div class="ral-swatch" style="background:#0E294B;"></div>
+            <div class="ral-info"><div class="ral-code">RAL 5013</div><div class="ral-name">Bleu cobalt</div></div>
+          </div>
+          <div class="ral-card" data-hex="#2B6AA3" data-ral="5015" data-name="Bleu ciel">
+            <div class="ral-swatch" style="background:#2B6AA3;"></div>
+            <div class="ral-info"><div class="ral-code">RAL 5015</div><div class="ral-name">Bleu ciel</div></div>
+          </div>
+        </div>
+
+        <div class="d-flex gap-2 mb-3" style="font-size:12.5px;color:var(--muted);">
+          <i class="bi bi-mouse2"></i>
+          <span>Cliquez sur la teinte surlignée la plus proche · <a href="https://www.code-peinture-ral.com/nuancier-ral.html" target="_blank" style="color:var(--primary);font-weight:600;">Nuancier complet ↗</a></span>
+        </div>
+
+        <!-- Teinte sélectionnée -->
+        <div class="p-3 rounded mb-3" style="background:var(--grey-bg);border:1px solid var(--grey-bd);">
+          <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:8px;">Teinte RAL sélectionnée</div>
+          <div class="d-flex align-items-center gap-3">
+            <div id="ral-sel-swatch" style="width:48px;height:48px;border-radius:8px;background:#e5e7eb;border:1px solid var(--grey-bd);flex-shrink:0;transition:background .3s;"></div>
+            <div>
+              <div id="ral-sel-info" style="font-size:14px;font-weight:600;color:var(--muted);font-style:italic;">Aucune teinte sélectionnée</div>
+              <div id="ral-sel-code" style="font-size:12px;color:var(--muted);margin-top:2px;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="fb-8"></div>
+        <button class="btn-val" onclick="validateQ(8,'ral-final',['A','B','D'])"><i class="bi bi-check2"></i>Valider</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
+
+<!-- ══════════════════════════════════════
+     CONCLUSION — RÉPONSE À LA PROBLÉMATIQUE
+══════════════════════════════════════ -->
+<div class="g-card mb-4 sec-locked" id="section-conclu" style="display:none;">
+  <div class="sec-head" style="background:linear-gradient(135deg,#7C3AED,#06B6D4);">
+    <div class="sec-num" style="background:rgba(255,255,255,.22);">✦</div>
+    <span>Conclusion — Répondre à la problématique</span>
+    <i class="bi bi-check-circle-fill ms-auto" id="icon-conclu" style="display:none;font-size:1.2rem;"></i>
+  </div>
+  <div id="hist-conclu" class="history-block px-3" style="display:none;"></div>
+  <div class="card-pad">
+
+    <!-- Rappel problématique -->
+    <div class="problematique mb-4">
+      <span style="font-size:1.2rem;flex-shrink:0;">🔍</span>
+      <span><strong>Problématique :</strong> Pourquoi la lumière ne se mélange-t-elle pas comme la peinture ?</span>
+    </div>
+
+    <p style="font-size:14px;color:var(--muted);margin-bottom:20px;">
+      <em>Vous avez maintenant tous les éléments pour répondre. Appuyez-vous sur ce que vous avez découvert dans les parties A, B et C.</em>
+    </p>
+
+    <!-- Q9 -->
+    <div class="q-acc" id="acc-9">
+      <div class="q-hdr unlocked" id="qh-9" onclick="toggleQ(9)">
+        <div class="q-num">9</div>
+        <div class="q-title"><strong>Expliquer</strong> pourquoi la lumière ne se mélange pas comme la peinture.</div>
+        <span class="q-comp tag-ana ms-2">ANA</span>
+        <i class="bi bi-chevron-down ms-2 q-icon-lock" id="chv-9"></i>
+        <i class="bi bi-check-circle-fill q-icon-check" id="chk-9"></i>
+      </div>
+      <div class="q-body" id="qb-9">
+
+        <p style="font-size:13.5px;color:var(--muted);margin-bottom:14px;">
+          <em>Faites glisser chaque mot dans le bon emplacement pour compléter le texte.</em>
+        </p>
+
+        <!-- Banque de mots (dans le désordre) -->
+        <div class="dnd-words" id="dnd-words">
+          <div class="dnd-word" draggable="true" data-word="synthèse additive" ondragstart="dndStart(event)">synthèse additive</div>
+          <div class="dnd-word" draggable="true" data-word="blanc" ondragstart="dndStart(event)">blanc</div>
+          <div class="dnd-word" draggable="true" data-word="pigments" ondragstart="dndStart(event)">pigments</div>
+          <div class="dnd-word" draggable="true" data-word="RAL" ondragstart="dndStart(event)">RAL</div>
+          <div class="dnd-word" draggable="true" data-word="synthèse soustractive" ondragstart="dndStart(event)">synthèse soustractive</div>
+          <div class="dnd-word" draggable="true" data-word="255" ondragstart="dndStart(event)">255</div>
+          <div class="dnd-word" draggable="true" data-word="rouge, verte et bleue" ondragstart="dndStart(event)">rouge, verte et bleue</div>
+          <div class="dnd-word" draggable="true" data-word="noir" ondragstart="dndStart(event)">noir</div>
+          <div class="dnd-word" draggable="true" data-word="lumineux" ondragstart="dndStart(event)">lumineux</div>
+          <div class="dnd-word" draggable="true" data-word="s'assombrit" ondragstart="dndStart(event)">s'assombrit</div>
+          <div class="dnd-word" draggable="true" data-word="peinture industrielle" ondragstart="dndStart(event)">peinture industrielle</div>
+          <div class="dnd-word" draggable="true" data-word="cyan, le magenta et le jaune" ondragstart="dndStart(event)">cyan, le magenta et le jaune</div>
+        </div>
+
+        <!-- Texte à trous -->
+        <div class="dnd-sentence">
+          🎨 En peinture, le mélange de couleurs repose sur le principe de la
+          <span class="dnd-slot" data-answer="synthèse soustractive" id="slot-1"
+            ondragover="dndOver(event)" ondrop="dndDrop(event,1)" ondragleave="dndLeave(event)">···</span>
+          : plus on mélange de matières (les
+          <span class="dnd-slot" data-answer="pigments" id="slot-2"
+            ondragover="dndOver(event)" ondrop="dndDrop(event,2)" ondragleave="dndLeave(event)">···</span>
+          ), plus le résultat
+          <span class="dnd-slot" data-answer="s'assombrit" id="slot-3"
+            ondragover="dndOver(event)" ondrop="dndDrop(event,3)" ondragleave="dndLeave(event)">···</span>,
+          jusqu'au
+          <span class="dnd-slot" data-answer="noir" id="slot-4"
+            ondragover="dndOver(event)" ondrop="dndDrop(event,4)" ondragleave="dndLeave(event)">···</span>,
+          avec le
+          <span class="dnd-slot" data-answer="cyan, le magenta et le jaune" id="slot-5"
+            ondragover="dndOver(event)" ondrop="dndDrop(event,5)" ondragleave="dndLeave(event)">···</span>
+          comme couleurs primaires.
+        </div>
+
+        <div class="dnd-sentence">
+          💡 À l'inverse, pour la lumière, la synthèse est
+          <span class="dnd-slot" data-answer="synthèse additive" id="slot-6"
+            ondragover="dndOver(event)" ondrop="dndDrop(event,6)" ondragleave="dndLeave(event)">···</span>.
+          C'est ce principe qui est utilisé sur les écrans, où l'on superpose des lumières
+          <span class="dnd-slot" data-answer="rouge, verte et bleue" id="slot-7"
+            ondragover="dndOver(event)" ondrop="dndDrop(event,7)" ondragleave="dndLeave(event)">···</span>
+          (pixels R.V.B.). Plus on ajoute de lumière, plus le résultat devient
+          <span class="dnd-slot" data-answer="lumineux" id="slot-8"
+            ondragover="dndOver(event)" ondrop="dndDrop(event,8)" ondragleave="dndLeave(event)">···</span>,
+          jusqu'au
+          <span class="dnd-slot" data-answer="blanc" id="slot-9"
+            ondragover="dndOver(event)" ondrop="dndDrop(event,9)" ondragleave="dndLeave(event)">···</span>.
+          Chaque pixel module l'intensité de ces trois couleurs de 0 à
+          <span class="dnd-slot" data-answer="255" id="slot-10"
+            ondragover="dndOver(event)" ondrop="dndDrop(event,10)" ondragleave="dndLeave(event)">···</span>
+          pour créer des millions de nuances.
+        </div>
+
+        <div class="dnd-sentence">
+          🏗️ Enfin, ces dosages numériques peuvent être convertis en codes universels, comme le
+          <span class="dnd-slot" data-answer="RAL" id="slot-11"
+            ondragover="dndOver(event)" ondrop="dndDrop(event,11)" ondragleave="dndLeave(event)">···</span>,
+          utilisés dans la
+          <span class="dnd-slot" data-answer="peinture industrielle" id="slot-12"
+            ondragover="dndOver(event)" ondrop="dndDrop(event,12)" ondragleave="dndLeave(event)">···</span>.
+        </div>
+
+        <div id="fb-9"></div>
+        <button class="btn-val" onclick="validateQ(9,'q9')"><i class="bi bi-check2"></i>Valider</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+</div><!-- /container -->
+
+<div class="page-footer">
+  M. BEN AHMED — Lycée Léon Chiris, Grasse &nbsp;·&nbsp; Seconde CAP IMTB &nbsp;·&nbsp; Sciences Physiques
+</div>
+
+</div><!-- /page-wrap -->
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+/* ═══ ANIMATED BACKGROUND (orbs style screensaver) ═══ */
+(function(){
+  const canvas = document.getElementById('bg-canvas');
+  const ctx = canvas.getContext('2d');
+  let W, H;
+
+  function resize(){
+    W = canvas.width  = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  // Define orbs
+  const ORBS = [
+    { x:.20, y:.25, r:.28, color:'#FF1800', vx:.0004, vy:.0003 },
+    { x:.65, y:.30, r:.30, color:'#00FF55', vx:-.0003, vy:.0005 },
+    { x:.45, y:.70, r:.26, color:'#0055FF', vx:.0005, vy:-.0004 },
+    { x:.80, y:.65, r:.22, color:'#00E5FF', vx:-.0006, vy:.0003 },
+    { x:.15, y:.70, r:.20, color:'#FFEE00', vx:.0004, vy:-.0006 },
+    { x:.55, y:.15, r:.18, color:'#FF00CC', vx:-.0005, vy:.0004 },
+  ];
+
+  // Convert orbs to animatable state
+  const state = ORBS.map(o => ({
+    ...o,
+    cx: o.x, cy: o.y,
+    angle: Math.random()*Math.PI*2,
+    speed: 0.0003 + Math.random()*0.0004,
+    radiusFactor: 0.12 + Math.random()*0.12,
+    startX: o.x, startY: o.y,
+  }));
+
+  let t = 0;
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    ctx.globalCompositeOperation = 'screen';
+
+    state.forEach(orb => {
+      const dx = Math.sin(t * orb.speed * 6.2 + orb.angle) * orb.radiusFactor;
+      const dy = Math.cos(t * orb.speed * 5.1 + orb.angle * 1.3) * orb.radiusFactor;
+      const px = (orb.startX + dx) * W;
+      const py = (orb.startY + dy) * H;
+      const rad = orb.r * Math.min(W,H);
+
+      const grad = ctx.createRadialGradient(px, py, 0, px, py, rad);
+      grad.addColorStop(0,   orb.color + 'CC');
+      grad.addColorStop(0.4, orb.color + '66');
+      grad.addColorStop(1,   'transparent');
+
+      ctx.beginPath();
+      ctx.arc(px, py, rad, 0, Math.PI*2);
+      ctx.fillStyle = grad;
+      ctx.fill();
+    });
+
+    t++;
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+/* ═══ STATE ═══ */
+const TOTAL = 9;
+const validated = new Set();
+
+/* ═══ ACCORDION ═══ */
+/* ═══ QUESTION LABELS (pour l'historique) ═══ */
+var Q_LABELS = {
+  1: "Q1 — Qu'est-ce que la synthèse additive ?",
+  2: "Q2 — Couleurs primaires de la lumière",
+  3: "Q3 — Nombre de couleurs d'un écran",
+  4: "Q4 — Tableau de résultats",
+  5: "Q5 — Couleurs secondaires",
+  6: "Q6 — Couleurs complémentaires",
+  7: "Q7 — Reproduire la couleur cible",
+  8: "Q8 — Identifier le code RAL",
+  9: "Q9 — Réponse à la problématique"
+};
+
+/* ═══ DOCS CONFIRMATION ═══ */
+function confirmDocs(){
+  var label = document.getElementById('docs-check-label');
+  var icon  = document.getElementById('docs-check-icon');
+  var wrap  = document.getElementById('questions-A-wrap');
+  if(label && label.classList.contains('confirmed')) return;
+  if(label){ label.classList.add('confirmed'); label.onclick = null; }
+  if(icon)  icon.style.display = 'block';
+  if(wrap){
+    wrap.style.display = 'block';
+    wrap.style.opacity = '0';
+    wrap.style.transition = 'opacity .5s ease';
+    setTimeout(function(){ wrap.style.opacity = '1'; }, 20);
+  }
+}
+
+function toggleQ(n){
+  var h = document.getElementById('qh-'+n);
+  if(!h.classList.contains('unlocked')) return;
+  if(h.classList.contains('validated')) return;
+  var b = document.getElementById('qb-'+n);
+  var c = document.getElementById('chv-'+n);
+  var open = b.classList.contains('open');
+  b.classList.toggle('open', !open);
+  if(c) c.style.transform = open ? '' : 'rotate(180deg)';
+}
+
+function openQ(n){
+  var acc = document.getElementById('acc-'+n);
+  if(acc){ acc.classList.remove('hidden-q'); }
+  var h = document.getElementById('qh-'+n);
+  if(!h) return;
+  h.classList.remove('locked');
+  h.classList.add('unlocked');
+  h.onclick = function(){ toggleQ(n); };
+  var c = document.getElementById('chv-'+n);
+  if(c){ c.classList.remove('bi-lock'); c.classList.add('bi-chevron-down'); }
+  document.getElementById('qb-'+n).classList.add('open');
+}
+
+/* ═══ FEEDBACK ═══ */
+function showFB(n, ok, msg){
+  var cls  = ok ? 'fb-ok' : 'fb-hint';
+  var icon = ok ? 'bi-check-circle-fill' : 'bi-exclamation-triangle-fill';
+  var retryBtn = '';
+  if(!ok){
+    retryBtn = '<button class="btn-retry" onclick="retryQ(' + n + ')">' +
+               '<i class="bi bi-arrow-counterclockwise me-1"></i>Réessayer</button>';
+  }
+  document.getElementById('fb-'+n).innerHTML =
+    '<div class="fb ' + cls + '">' +
+    '<i class="bi ' + icon + '" style="font-size:1rem;flex-shrink:0;margin-top:2px;"></i>' +
+    '<div style="flex:1"><span>' + msg + '</span>' + retryBtn + '</div></div>';
+}
+
+function retryQ(n){
+  // Efface le feedback
+  document.getElementById('fb-'+n).innerHTML = '';
+  // Réactive les items QCM si désactivés
+  document.querySelectorAll('#qcm-' + n + ' .qcm-item').forEach(function(item){
+    item.dataset.disabled = '0';
+    item.style.cursor = 'pointer';
+    item.classList.remove('correct','wrong','sel');
+    var letter = item.querySelector('.qcm-letter');
+    if(letter){ letter.style.background = ''; letter.style.color = ''; }
+  });
+  // Réactive les items RAL Q8
+  document.querySelectorAll('#ral-nuancier .ral-card').forEach(function(c){
+    c.style.cursor = 'pointer';
+  });
+}
+
+/* ═══ PROGRESS ═══ */
+function updateProg(){
+  var n = validated.size;
+  var pct = Math.round(n/TOTAL*100);
+  document.getElementById('prog-lbl').textContent = n + ' / ' + TOTAL + ' validees';
+  document.getElementById('prog-bar').style.width = pct+'%';
+  document.getElementById('prog-pct').textContent = pct+' %';
+}
+
+/* ═══ UNLOCK SECTIONS ═══ */
+function unlockSection(el, nextQ){
+  el.classList.remove('sec-locked');
+  el.style.display = 'block';
+  el.classList.add('sec-fadein');
+  if(nextQ) openQ(nextQ);
+  setTimeout(function(){ el.scrollIntoView({behavior:'smooth', block:'start'}); }, 300);
+}
+
+function checkUnlocks(){
+  if([1,2,3].every(function(q){ return validated.has(q); })){
+    var sB = document.getElementById('section-B');
+    if(sB && sB.classList.contains('sec-locked')) unlockSection(sB, 4);
+  }
+  if([4,5,6].every(function(q){ return validated.has(q); })){
+    var sC = document.getElementById('section-C');
+    if(sC && sC.classList.contains('sec-locked')) unlockSection(sC, 7);
+  }
+  if([7,8].every(function(q){ return validated.has(q); })){
+    var sConclu = document.getElementById('section-conclu');
+    if(sConclu && sConclu.classList.contains('sec-locked')) unlockSection(sConclu, 9);
+  }
+}
+
+/* ═══ MARK DONE ═══ */
+const NEXT = {1:2,2:3,3:null,4:5,5:6,6:null,7:8,8:null,9:null};
+function markDone(n){
+  validated.add(n);
+  var h = document.getElementById('qh-'+n);
+  h.classList.remove('unlocked'); h.classList.add('validated'); h.onclick=null;
+  if(n !== 4){
+    document.getElementById('qb-'+n).classList.remove('open');
+  } else {
+    document.querySelectorAll('.tbl-a').forEach(function(inp){
+      inp.disabled = true;
+      inp.style.background = '#F5F3FF';
+      inp.style.color = 'var(--primary-dk)';
+    });
+  }
+  var btn = document.querySelector('#qb-'+n+' .btn-val');
+  if(btn) btn.style.display='none';
+
+  // Cacher la question validée
+  var acc = document.getElementById('acc-'+n);
+  if(acc) acc.classList.add('hidden-q');
+
+  // Ajouter au panneau historique
+  addToHistory(n);
+
+  // Sauvegarder dans localStorage
+  saveProgress();
+
+  updateProg(); checkUnlocks();
+  var nx = NEXT[n];
+  if(nx) setTimeout(function(){ openQ(nx); }, 400);
+}
+
+/* ═══ HISTORIQUE ═══ */
+function addToHistory(n){
+  var sectionMap = {1:'hist-A',2:'hist-A',3:'hist-A',4:'hist-B',5:'hist-B',6:'hist-B',7:'hist-C',8:'hist-C',9:'hist-conclu'};
+  var containerId = sectionMap[n];
+  var container = document.getElementById(containerId);
+  if(!container) return;
+
+  var summary = getAnswerSummary(n);
+  var label   = Q_LABELS[n] || ('Question ' + n);
+
+  // Récupérer le feedback de validation (texte positif)
+  var fbEl = document.getElementById('fb-'+n);
+  var fbHtml = '';
+  if(fbEl){
+    var okDiv = fbEl.querySelector('.fb-ok');
+    if(okDiv){
+      var span = okDiv.querySelector('span');
+      if(span) fbHtml = '<div style="margin-top:8px;padding:8px 10px;background:var(--green-lt);border-radius:6px;font-size:12.5px;color:#065F46;"><i class="bi bi-chat-left-text me-1"></i>' + span.textContent + '</div>';
+    }
+  }
+
+  var item = document.createElement('div');
+  item.className = 'history-item';
+  item.id = 'hist-item-' + n;
+  item.innerHTML =
+    '<div class="history-header" onclick="toggleHistory(' + n + ')">' +
+      '<div class="history-num">' + n + '</div>' +
+      '<div class="history-title">' + label + '</div>' +
+      '<span style="font-size:11px;font-weight:600;color:var(--green);margin-left:auto;margin-right:8px;white-space:nowrap;">✓ Validée</span>' +
+      '<i class="bi bi-chevron-down history-chevron" id="hist-chv-' + n + '"></i>' +
+    '</div>' +
+    '<div class="history-body" id="hist-body-' + n + '">' +
+      '<div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px;">Votre réponse</div>' +
+      summary +
+      fbHtml +
+      '<div style="margin-top:10px;">' +
+        '<button class="btn-retry" style="background:#EEF2FF;color:var(--primary);border-color:var(--primary);" onclick="consultQ(' + n + ')">' +
+          '<i class="bi bi-eye me-1"></i>Consulter la question' +
+        '</button>' +
+      '</div>' +
+    '</div>';
+  container.appendChild(item);
+  container.style.display = 'block';
+}
+
+function toggleHistory(n){
+  var body = document.getElementById('hist-body-'+n);
+  var chv  = document.getElementById('hist-chv-'+n);
+  if(!body) return;
+  var open = body.classList.toggle('open');
+  if(chv) chv.style.transform = open ? 'rotate(180deg)' : '';
+}
+
+function consultQ(n){
+  // Rendre la question visible en lecture seule
+  var acc = document.getElementById('acc-'+n);
+  if(!acc) return;
+  acc.classList.remove('hidden-q');
+  // Ouvrir le corps
+  var body = document.getElementById('qb-'+n);
+  if(body) body.classList.add('open');
+  // Scroll vers la question
+  setTimeout(function(){ acc.scrollIntoView({behavior:'smooth', block:'center'}); }, 100);
+  // Ajouter un bandeau "lecture seule"
+  if(!document.getElementById('consult-banner-'+n)){
+    var banner = document.createElement('div');
+    banner.id = 'consult-banner-'+n;
+    banner.style.cssText = 'background:var(--primary-lt);border:1px solid var(--primary);border-radius:8px;padding:8px 14px;font-size:12.5px;font-weight:600;color:var(--primary-dk);display:flex;align-items:center;gap:8px;margin-bottom:10px;';
+    banner.innerHTML = '<i class="bi bi-eye me-1"></i>Mode consultation — réponse déjà validée' +
+      '<button onclick="closeConsultQ(' + n + ')" style="margin-left:auto;background:none;border:none;cursor:pointer;color:var(--primary-dk);font-size:1rem;">✕</button>';
+    var qbody = document.getElementById('qb-'+n);
+    if(qbody) qbody.insertBefore(banner, qbody.firstChild);
+  }
+}
+
+function closeConsultQ(n){
+  var acc = document.getElementById('acc-'+n);
+  if(acc) acc.classList.add('hidden-q');
+  var banner = document.getElementById('consult-banner-'+n);
+  if(banner) banner.remove();
+}
+
+function getAnswerSummary(n){
+  var summary = '<em style="color:var(--muted);">Réponse enregistrée.</em>';
+
+  // Q1 QCM
+  if(n === 1){
+    var sel = [];
+    document.querySelectorAll('#qcm-1 .qcm-item.correct').forEach(function(i){ sel.push(i.dataset.val); });
+    summary = 'Propositions correctes : <strong>' + sel.join(', ') + '</strong>';
+  }
+  // Q2 checkboxes
+  else if(n === 2){
+    var checked = [];
+    document.querySelectorAll('#cg-2 input:checked').forEach(function(i){ checked.push(i.value); });
+    summary = 'Couleurs primaires sélectionnées : <strong>' + checked.join(', ') + '</strong>';
+  }
+  // Q3 numérique
+  else if(n === 3){
+    var val = document.getElementById('ans-3') ? document.getElementById('ans-3').value : '—';
+    summary = 'Résultat saisi : <strong>' + val + '</strong>';
+  }
+  // Q4 tableau
+  else if(n === 4){
+    var rows = [];
+    var exp = ['Rouge','Vert','Bleu','Jaune','Magenta','Cyan','Blanc','Noir'];
+    document.querySelectorAll('.tbl-a').forEach(function(inp, i){
+      if(inp.value.trim()) rows.push('<strong>' + exp[i] + '</strong> → ' + inp.value.trim());
+    });
+    summary = rows.join(' · ');
+  }
+  // Q5 checkboxes secondaires
+  else if(n === 5){
+    var checked5 = [];
+    document.querySelectorAll('#cg-5 input:checked').forEach(function(i){ checked5.push(i.value); });
+    summary = 'Couleurs secondaires : <strong>' + checked5.join(', ') + '</strong>';
+  }
+  // Q6 couples
+  else if(n === 6){
+    var c1 = document.getElementById('c6-1') ? document.getElementById('c6-1').value : '';
+    var c2 = document.getElementById('c6-2') ? document.getElementById('c6-2').value : '';
+    var c3 = document.getElementById('c6-3') ? document.getElementById('c6-3').value : '';
+    summary = 'Couples : <strong>' + [c1,c2,c3].filter(Boolean).join(' · ') + '</strong>';
+  }
+  // Q7 RVB
+  else if(n === 7){
+    var r = document.getElementById('c7-r') ? document.getElementById('c7-r').value : '?';
+    var g = document.getElementById('c7-v') ? document.getElementById('c7-v').value : '?';
+    var b = document.getElementById('c7-b') ? document.getElementById('c7-b').value : '?';
+    summary = 'Code RVB trouvé : <strong>R=' + r + ' V=' + g + ' B=' + b + '</strong>';
+  }
+  // Q8 RAL
+  else if(n === 8){
+    var nuancier = document.getElementById('ral-nuancier');
+    var ral = nuancier ? nuancier.dataset.selectedRal : '—';
+    var rname = nuancier ? nuancier.dataset.selectedName : '';
+    summary = 'Code RAL identifié : <strong>RAL ' + ral + ' — ' + rname + '</strong>';
+  }
+  else if(n === 9){
+    var filled = [];
+    document.querySelectorAll('.dnd-slot').forEach(function(s){
+      if(s.dataset.placed) filled.push(s.dataset.placed);
+    });
+    summary = 'Mots placés : <strong>' + filled.join(', ') + '</strong>';
+  }
+  return summary;
+}
+
+/* ═══ LOCALSTORAGE — SAUVEGARDE ═══ */
+var SAVE_KEY = 'act3_progress_v1';
+
+function saveProgress(){
+  var data = {
+    validated: Array.from(validated),
+    answers: {}
+  };
+  // Sauvegarder toutes les réponses
+  var fields = ['ans-3','c6-1','c6-2','c6-3','c7-r','c7-v','c7-b','q8-r','q8-v','q8-b','ans-9'];
+  fields.forEach(function(id){
+    var el = document.getElementById(id);
+    if(el) data.answers[id] = el.value;
+  });
+  // Checkboxes Q2
+  var chk2 = [];
+  document.querySelectorAll('#cg-2 input:checked').forEach(function(i){ chk2.push(i.value); });
+  data.answers['cg2'] = chk2;
+  // Checkboxes Q5
+  var chk5 = [];
+  document.querySelectorAll('#cg-5 input:checked').forEach(function(i){ chk5.push(i.value); });
+  data.answers['cg5'] = chk5;
+  // QCM Q1
+  var qcm1 = [];
+  document.querySelectorAll('#qcm-1 .qcm-item.correct').forEach(function(i){ qcm1.push(i.dataset.val); });
+  data.answers['qcm1_correct'] = qcm1;
+  // Tableau Q4
+  var tbl = [];
+  document.querySelectorAll('.tbl-a').forEach(function(i){ tbl.push(i.value); });
+  data.answers['tbl4'] = tbl;
+  // RAL sélectionné Q8
+  var nuancier = document.getElementById('ral-nuancier');
+  if(nuancier){ data.answers['ral_sel'] = nuancier.dataset.selectedRal || ''; data.answers['ral_sel_name'] = nuancier.dataset.selectedName || ''; }
+  // Sections unlockées
+  data.sectionB = !document.getElementById('section-B').classList.contains('sec-locked');
+  data.sectionConclu = !document.getElementById('section-conclu').classList.contains('sec-locked');
+  data.sectionC = !document.getElementById('section-C').classList.contains('sec-locked');
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(data)); } catch(e){}
+}
+
+function loadProgress(){
+  var raw;
+  try { raw = localStorage.getItem(SAVE_KEY); } catch(e){ return false; }
+  if(!raw) return false;
+  var data;
+  try { data = JSON.parse(raw); } catch(e){ return false; }
+  if(!data || !data.validated || data.validated.length === 0) return false;
+
+  // Restaurer les réponses textuelles
+  var fields = ['ans-3','c6-1','c6-2','c6-3','c7-r','c7-v','c7-b','q8-r','q8-v','q8-b','ans-9'];
+  fields.forEach(function(id){
+    var el = document.getElementById(id);
+    if(el && data.answers[id] !== undefined) el.value = data.answers[id];
+  });
+  // Checkboxes Q2
+  if(data.answers.cg2){ data.answers.cg2.forEach(function(val){
+    var cb = document.querySelector('#cg-2 input[value="'+val+'"]');
+    if(cb){ cb.checked = true; cb.closest('.chk-item').classList.add('sel'); }
+  }); }
+  // Checkboxes Q5
+  if(data.answers.cg5){ data.answers.cg5.forEach(function(val){
+    var cb = document.querySelector('#cg-5 input[value="'+val+'"]');
+    if(cb){ cb.checked = true; cb.closest('.chk-item').classList.add('sel'); }
+  }); }
+  // Tableau Q4
+  if(data.answers.tbl4){ document.querySelectorAll('.tbl-a').forEach(function(inp,i){
+    if(data.answers.tbl4[i] !== undefined) inp.value = data.answers.tbl4[i];
+  }); }
+  // RAL Q8
+  if(data.answers.ral_sel){
+    var nuancier = document.getElementById('ral-nuancier');
+    if(nuancier){ nuancier.dataset.selectedRal = data.answers.ral_sel; nuancier.dataset.selectedName = data.answers.ral_sel_name || ''; }
+    var selSwatch = document.getElementById('ral-sel-swatch');
+    var selInfo   = document.getElementById('ral-sel-info');
+    var card = document.querySelector('#ral-nuancier .ral-card[data-ral="'+data.answers.ral_sel+'"]');
+    if(card && selSwatch){ selSwatch.style.background = card.dataset.hex; card.classList.add('active'); }
+    if(selInfo && data.answers.ral_sel_name){ selInfo.textContent = 'RAL '+data.answers.ral_sel+' — '+data.answers.ral_sel_name; selInfo.style.fontStyle='normal'; selInfo.style.color='var(--text)'; }
+  }
+
+  // Rejouer les markDone dans l'ordre
+  var toValidate = data.validated.slice().sort(function(a,b){return a-b;});
+
+  // Déverrouiller les sections si nécessaire
+  if(data.sectionB){
+    var sB = document.getElementById('section-B');
+    if(sB){ sB.classList.remove('sec-locked'); sB.style.display = 'block'; }
+  }
+  if(data.sectionC){
+    var sC = document.getElementById('section-C');
+    if(sC){ sC.classList.remove('sec-locked'); sC.style.display = 'block'; }
+  }
+  if(data.sectionConclu){
+    var sCon = document.getElementById('section-conclu');
+    if(sCon){ sCon.classList.remove('sec-locked'); sCon.style.display = 'block'; }
+  }
+
+  toValidate.forEach(function(n){
+    n = parseInt(n);
+    validated.add(n);
+    var h = document.getElementById('qh-'+n);
+    if(h){ h.classList.remove('locked','unlocked'); h.classList.add('validated'); h.onclick=null; }
+    var acc = document.getElementById('acc-'+n);
+    if(acc) acc.classList.add('hidden-q');
+    var btn = document.querySelector('#qb-'+n+' .btn-val');
+    if(btn) btn.style.display='none';
+    if(n === 4){
+      document.querySelectorAll('.tbl-a').forEach(function(inp){
+        inp.disabled=true; inp.style.background='#F5F3FF'; inp.style.color='var(--primary-dk)';
+      });
+    }
+    addToHistory(n);
+  });
+
+  // Ouvrir la prochaine question à faire
+  var allQ = [1,2,3,4,5,6,7,8];
+  var nextQ = null;
+  for(var i=0;i<allQ.length;i++){
+    if(!validated.has(allQ[i])){ nextQ = allQ[i]; break; }
+  }
+  if(nextQ) openQ(nextQ);
+
+  updateProg();
+  return true;
+}
+
+/* ═══ VALIDATE ═══ */
+function containsAll(text, words) {
+  // Returns true if text contains ALL words in the array (accent-insensitive)
+  var t = text.toLowerCase()
+    .replace(/rouge/g,'rouge').replace(/vert/g,'vert').replace(/bleu/g,'bleu')
+    .replace(/jaune/g,'jaune').replace(/cyan/g,'cyan').replace(/magenta/g,'magenta')
+    .replace(/blanc/g,'blanc').replace(/noir/g,'noir')
+    .replace(/addition/g,'addition').replace(/superposi/g,'superposi')
+    .replace(/lumiere/g,'lumiere').replace(/lumière/g,'lumiere')
+    .replace(/primaire/g,'primaire').replace(/secondaire/g,'secondaire')
+    .replace(/complément/g,'complement').replace(/complement/g,'complement')
+    .replace(/écran/g,'ecran').replace(/ecran/g,'ecran')
+    .replace(/peinture/g,'peinture').replace(/code/g,'code').replace(/ral/g,'ral')
+    .replace(/[éèêë]/g,'e').replace(/[àâ]/g,'a').replace(/[ùû]/g,'u').replace(/[îï]/g,'i').replace(/[ôö]/g,'o').replace(/[ç]/g,'c');
+  return words.every(function(w){ return t.indexOf(w.toLowerCase()) > -1; });
+}
+
+function validateQ(n, type, correct){
+  if(validated.has(n)) return;
+
+  /* ---- Q1 : QCM synthèse additive ---- */
+  if(type==='qcm'){
+    var items = document.querySelectorAll('#qcm-' + n + ' .qcm-item');
+    var selected = [];
+    items.forEach(function(i){ if(i.classList.contains('sel')) selected.push(i.dataset.val); });
+    if(selected.length === 0){
+      showFB(n, false, 'Selectionnez au moins une proposition avant de valider.');
+      return;
+    }
+    var allCorrect = correct.every(function(c){ return selected.indexOf(c) > -1; });
+    var noWrong    = selected.every(function(c){ return correct.indexOf(c) > -1; });
+    var ok = allCorrect && noWrong;
+    items.forEach(function(item){
+      item.dataset.disabled = '1';
+      item.style.cursor = 'default';
+      var v = item.dataset.val;
+      var isSel  = selected.indexOf(v) > -1;
+      var isCorr = correct.indexOf(v)  > -1;
+      item.classList.remove('sel');
+      var letter = item.querySelector('.qcm-letter');
+      letter.style.background = ''; letter.style.color = '';
+      if(isCorr){ item.classList.add('correct'); }
+      else if(isSel){ item.classList.add('wrong'); }
+    });
+    if(!ok){
+      var missed = correct.filter(function(c){ return selected.indexOf(c) < 0; });
+      var extra  = selected.filter(function(c){ return correct.indexOf(c) < 0; });
+      var hint = 'Pas tout a fait. ';
+      if(extra.length)  hint += 'Proposition(s) incorrecte(s) : ' + extra.join(', ') + '. ';
+      if(missed.length) hint += 'Proposition(s) oubliee(s) : ' + missed.join(', ') + '.';
+      hint += ' Les bonnes reponses sont en vert.';
+      showFB(n, false, hint);
+      setTimeout(function(){ markDone(n); }, 2000);
+      return;
+    }
+    showFB(n, true, 'Bravo ! Vous avez bien identifié les caractéristiques de la synthèse additive.');
+    markDone(n);
+  }
+
+  /* ---- Q2 : checkboxes couleurs primaires lumiere ---- */
+  else if(type==='check'){
+    var checked = [];
+    document.querySelectorAll('#cg-' + n + ' input:checked').forEach(function(i){ checked.push(i.value); });
+    if(checked.length === 0){
+      showFB(n, false, 'Cochez au moins une couleur avant de valider.');
+      return;
+    }
+    var ok = correct.every(function(c){ return checked.indexOf(c) > -1; }) && checked.length === correct.length;
+    if(!ok){
+      showFB(n, false, 'Pas tout a fait. Les couleurs primaires de la lumiere (synthese additive) sont differentes de celles de la peinture. Relisez le Doc. 1.');
+      return;
+    }
+    showFB(n, true, 'Très bien ! Rouge, Vert et Bleu sont bien les 3 couleurs primaires de la lumière.');
+    markDone(n);
+  }
+
+  /* ---- Q3 : nombre de couleurs ecran ---- */
+  else if(type==='q3'){
+    var val = document.getElementById('ans-3') ? document.getElementById('ans-3').value.trim() : '';
+    if(val === ''){
+      showFB(n, false, 'Saisissez un nombre avant de valider.');
+      return;
+    }
+    var num = parseInt(val.replace(/\s/g,''), 10);
+    if(num === 16777216){
+      showFB(n, true, 'Excellent ! 256 × 256 × 256 = 16 777 216 couleurs possibles — plus de 16 millions de nuances !');
+      markDone(n);
+    } else {
+      showFB(n, false, 'Ce n\'est pas le bon resultat. Verifiez votre demarche : combien de sous-pixels par pixel ? Combien d\'intensites possibles pour chacun ? Refaites le calcul.');
+    }
+  }
+
+  /* ---- Q5 : couleurs secondaires ---- */
+  else if(type==='q5'){
+    var val = document.getElementById('ans-5') ? document.getElementById('ans-5').value.trim().toLowerCase() : '';
+    if(val.length < 10){
+      showFB(n, false, 'Reponse trop courte. Citez les 3 couleurs secondaires et expliquez comment les obtenir.');
+      return;
+    }
+    var hasJaune   = val.indexOf('jaune') > -1;
+    var hasCyan    = val.indexOf('cyan') > -1;
+    var hasMagenta = val.indexOf('magenta') > -1;
+    var hasRouge   = val.indexOf('rouge') > -1;
+    var hasVert    = val.indexOf('vert') > -1;
+    var hasBleu    = val.indexOf('bleu') > -1;
+    var missing = [];
+    if(!hasJaune)   missing.push('"jaune"');
+    if(!hasCyan)    missing.push('"cyan"');
+    if(!hasMagenta) missing.push('"magenta"');
+    if(missing.length > 0){
+      showFB(n, false, 'Il manque dans votre reponse : ' + missing.join(', ') + '. Citez bien les 3 couleurs secondaires.');
+      return;
+    }
+    if(!hasRouge || !hasVert || !hasBleu){
+      showFB(n, false, 'Bien ! Vous avez cite les 3 couleurs secondaires. Precisez maintenant quelles couleurs primaires sont additionnees pour chacune. Aidez-vous de votre tableau (Q4).');
+      return;
+    }
+    showFB(n, true, 'Tres bien ! Jaune = rouge+vert, Cyan = vert+bleu, Magenta = rouge+bleu.');
+    markDone(n);
+  }
+
+  /* ---- Q6 : couleurs complementaires ---- */
+  else if(type==='q6'){
+    var e1 = document.getElementById('c6-1') ? document.getElementById('c6-1').value.toLowerCase() : '';
+    var e2 = document.getElementById('c6-2') ? document.getElementById('c6-2').value.toLowerCase() : '';
+    var e3 = document.getElementById('c6-3') ? document.getElementById('c6-3').value.toLowerCase() : '';
+    var all = e1 + ' ' + e2 + ' ' + e3;
+    if(all.trim().length < 6){
+      showFB(n, false, 'Remplissez les 3 couples avant de valider.');
+      return;
+    }
+    var pairs = [
+      { a:'rouge', b:'cyan'    },
+      { a:'vert',  b:'magenta' },
+      { a:'bleu',  b:'jaune'   }
+    ];
+    var found = 0;
+    pairs.forEach(function(p){
+      if(all.indexOf(p.a) > -1 && all.indexOf(p.b) > -1) found++;
+    });
+    if(found < 2){
+      showFB(n, false, 'Pas tout a fait. Rappel : deux couleurs sont complementaires si leur addition donne du blanc. Verifiez chaque couple avec le simulateur.');
+      return;
+    }
+    if(found === 2){
+      showFB(n, false, 'Bien ! Il vous manque encore un couple. Testez les combinaisons restantes avec le simulateur : additionnez une couleur primaire et une secondaire jusqu\'a obtenir du blanc.');
+      return;
+    }
+    showFB(n, true, 'Bravo ! Les 3 couples complémentaires sont bien Rouge/Cyan, Vert/Magenta et Bleu/Jaune.');
+    markDone(n);
+  }
+
+  /* ---- Q4 : tableau de résultats ---- */
+  else if(type==='table'){
+    var inputs = document.querySelectorAll('.tbl-a');
+    var answers = [];
+    inputs.forEach(function(i){ answers.push(i.value.trim().toLowerCase()); });
+    var empty = answers.filter(function(a){ return !a; }).length;
+    if(empty > 3){ showFB(n, false, 'Completez au moins 5 lignes du tableau.'); return; }
+    var exp = ['rouge','vert','bleu','jaune','magenta','cyan','blanc','noir'];
+    var okCount = 0;
+    var errors = [];
+    answers.forEach(function(a, i){
+      if(a.indexOf(exp[i]) > -1){
+        okCount++;
+      } else {
+        errors.push('ligne ' + (i+1));
+      }
+    });
+    if(okCount < 8){
+      var msg = okCount + '/8 correctes. ';
+      if(empty > 0) msg += 'Completez toutes les lignes. ';
+      if(errors.length > 0) msg += 'Erreur(s) : ' + errors.join(', ') + '. Verifiez avec le simulateur en mettant les curseurs exactement a 0 (eteint) ou 255 (allume).';
+      showFB(n, false, 'Recommence ! ' + msg);
+      return;
+    }
+    showFB(n, true, 'Parfait ! Les 8 lignes sont correctes. Vous maîtrisez bien le principe du simulateur !');
+    // Sync answers into Q5 reference table
+    var refCells = document.querySelectorAll('#ref-tbl-body .ref-ans');
+    inputs.forEach(function(inp, i) {
+      if(refCells[i]) {
+        var v = inp.value.trim();
+        refCells[i].textContent = v || '—';
+        refCells[i].style.color = v ? 'var(--primary-dk)' : 'var(--muted)';
+      }
+    });
+    markDone(n);
+  }
+
+  /* ---- Q7 : RAL → RVB avec simulateur ---- */
+  else if(type==='ral'){
+    if(!selectedRal){
+      showFB(n, false, "Selectionnez une teinte RAL dans le nuancier ci-dessus.");
+      return;
+    }
+    var r = +document.getElementById('c7-r').value;
+    var g = +document.getElementById('c7-v').value;
+    var b = +document.getElementById('c7-b').value;
+    if(document.getElementById('c7-r').value === '' || isNaN(r)){
+      showFB(n, false, 'Entrez les valeurs R, V, B trouvees avec le simulateur.');
+      return;
+    }
+    var target = selectedRal.rvb;
+    var dist = Math.abs(r-target.r) + Math.abs(g-target.g) + Math.abs(b-target.b);
+    if(dist <= 30){
+      showFB(n, true, 'Très bien ! Votre code RVB(' + r + ',' + g + ',' + b + ') correspond bien à la teinte RAL ' + selectedRal.ral + ' — ' + selectedRal.name + '. Continuez !');
+      markDone(n);
+    } else if(dist <= 80){
+      showFB(n, false, 'Proche ! Ecart de ' + dist + ' pts. Affinez les curseurs et reessayez. Comparez les deux pastilles.');
+    } else {
+      showFB(n, false, 'Trop eloigne (ecart : ' + dist + ' pts). Ajustez les curseurs R, V, B et comparez les pastilles cote a cote.');
+    }
+  }
+
+  /* ---- Q8 : identification RAL dans le nuancier + commande ---- */
+  /* ---- Q9 : glisser-déposer ---- */
+  else if(type==='q9'){
+    var slots = document.querySelectorAll('.dnd-slot');
+    var errors = 0; var empty = 0;
+    slots.forEach(function(slot){
+      var placed = slot.dataset.placed || '';
+      var answer = slot.dataset.answer || '';
+      if(!placed){ empty++; }
+      else if(placed.toLowerCase() !== answer.toLowerCase()){
+        errors++;
+        slot.classList.add('wrong'); slot.classList.remove('correct');
+      } else {
+        slot.classList.add('correct'); slot.classList.remove('wrong');
+      }
+    });
+    if(empty > 0){
+      showFB(n, false, 'Il reste ' + empty + ' emplacement(s) vide(s). Placez tous les mots avant de valider.');
+      return;
+    }
+    if(errors > 0){
+      showFB(n, false, errors + ' mot(s) mal placé(s) (en rouge). Retirez-les et replacez-les correctement.');
+      return;
+    }
+    showFB(n, true, 'Excellent ! Vous avez parfaitement compris la différence entre synthèse additive (lumière → blanc) et synthèse soustractive (peinture → noir). Bravo !');
+    markDone(n);
+  }
+
+  else if(type==='ral-final'){
+    var nuancier = document.getElementById('ral-nuancier');
+    var selRal  = nuancier ? nuancier.dataset.selectedRal  : '';
+    var selName = nuancier ? nuancier.dataset.selectedName : '';
+    var hexSaisi = document.getElementById('q8-hex') ? document.getElementById('q8-hex').value.trim() : '';
+
+    if(hexSaisi.length !== 6){
+      showFB(n, false, "Saisissez d'abord votre code hexadecimal (6 caracteres) a l'Etape 1.");
+      return;
+    }
+    if(!selRal){
+      showFB(n, false, "Selectionnez une teinte RAL surlignee dans le nuancier (Etape 2) avant de valider.");
+      return;
+    }
+    if(selRal === '5011'){
+      showFB(n, true, "Parfait ! RAL 5011 Bleu acier est bien la teinte la plus proche de #" + hexSaisi.toUpperCase() + ". C'est le code a communiquer au fournisseur pour la commande.");
+      markDone(n);
+    } else {
+      showFB(n, false, "La teinte RAL " + selRal + " (" + selName + ") n'est pas la plus proche de votre code. Comparez attentivement les teintes surlignees.");
+    }
+  }
+}
+
+/* ═══ CHECKBOX STYLE ═══ */
+function styleChk(input){ input.closest('.chk-item').classList.toggle('sel',input.checked); }
+
+/* ═══ RAL DATA & SELECTION ═══ */
+var selectedRal = null;
+
+function hexToRvb(hex) {
+  var r = parseInt(hex.slice(1,3), 16);
+  var g = parseInt(hex.slice(3,5), 16);
+  var b = parseInt(hex.slice(5,7), 16);
+  return {r:r, g:g, b:b};
+}
+
+function initRalCards() {
+  // Q8 nuancier : sélection de la teinte RAL identifiée
+  document.querySelectorAll('#ral-nuancier .ral-card').forEach(function(card) {
+    card.addEventListener('click', function() {
+      document.querySelectorAll('#ral-nuancier .ral-card').forEach(function(c){ c.classList.remove('active'); });
+      card.classList.add('active');
+      var hex  = card.dataset.hex;
+      var ral  = card.dataset.ral;
+      var name = card.dataset.name;
+      // Mise à jour de la zone de sélection
+      var sw = document.getElementById('ral-sel-swatch');
+      if(sw) sw.style.background = hex;
+      var info = document.getElementById('ral-sel-info');
+      if(info){
+        info.textContent = 'RAL ' + ral + ' — ' + name;
+        info.style.fontStyle = 'normal';
+        info.style.color = 'var(--text)';
+      }
+      var codeEl = document.getElementById('ral-sel-code');
+      if(codeEl) codeEl.textContent = 'Code a communiquer au fournisseur : RAL ' + ral;
+      // Stocker la sélection pour validation
+      card.closest('#ral-nuancier').dataset.selectedRal = ral;
+      card.closest('#ral-nuancier').dataset.selectedHex = hex;
+      card.closest('#ral-nuancier').dataset.selectedName = name;
+    });
+  });
+}
+
+function previewRal() {
+  var r = document.getElementById('c7-r') ? (document.getElementById('c7-r').value || 0) : 0;
+  var g = document.getElementById('c7-v') ? (document.getElementById('c7-v').value || 0) : 0;
+  var b = document.getElementById('c7-b') ? (document.getElementById('c7-b').value || 0) : 0;
+  var cy = document.getElementById('cmp-yours');
+  if(cy) cy.style.background = 'rgb('+r+','+g+','+b+')';
+  var rc = document.getElementById('ral-compare');
+  if(rc) rc.style.display = 'flex';
+}
+
+function previewOrange(){ previewRal(); }
+
+/* ═══ SIMULATOR ═══ */
+function toHex(v){ return Math.round(v).toString(16).padStart(2,'0').toUpperCase(); }
+function colorName(r,g,b){
+  const t=40,hi=200,rH=r>hi,gH=g>hi,bH=b>hi,rL=r<t,gL=g<t,bL=b<t;
+  if(rL&&gL&&bL) return 'Noir (aucune lumière)';
+  if(rH&&gH&&bH) return 'Blanc';
+  if(rH&&gL&&bL) return 'Rouge';
+  if(rL&&gH&&bL) return 'Vert';
+  if(rL&&gL&&bH) return 'Bleu';
+  if(rH&&gH&&bL) return 'Jaune (Rouge + Vert)';
+  if(rH&&gL&&bH) return 'Magenta (Rouge + Bleu)';
+  if(rL&&gH&&bH) return 'Cyan (Vert + Bleu)';
+  return 'Mélange personnalisé';
+}
+function updateSim(){
+  const r=+document.getElementById('sr').value,
+        g=+document.getElementById('sv').value,
+        b=+document.getElementById('sb').value;
+  document.getElementById('vr').textContent=r;
+  document.getElementById('vv').textContent=g;
+  document.getElementById('vb').textContent=b;
+  document.getElementById('ld-r').style.background=
+    'radial-gradient(circle, rgb('+r+',0,0) 0%, rgb('+r+',0,0) 40%, rgba('+r+',0,0,0.6) 70%, transparent 100%)';
+  document.getElementById('ld-v').style.background=
+    'radial-gradient(circle, rgb(0,'+g+',0) 0%, rgb(0,'+g+',0) 40%, rgba(0,'+g+',0,0.6) 70%, transparent 100%)';
+  document.getElementById('ld-b').style.background=
+    'radial-gradient(circle, rgb(0,0,'+b+') 0%, rgb(0,0,'+b+') 40%, rgba(0,0,'+b+',0.6) 70%, transparent 100%)';
+  var hex='#'+toHex(r)+toHex(g)+toHex(b);
+  document.getElementById('swatch').style.background=hex;
+  document.getElementById('color-name').textContent=colorName(r,g,b);
+  document.getElementById('color-code').textContent='RVB ('+r+', '+g+', '+b+') — '+hex;
+}
+
+/* ═══ DRAG & DROP LIGHTS ═══ */
+(function(){
+  const canvas=document.getElementById('simCanvas');
+  let drag=null,ox=0,oy=0;
+  function pos(e){ const r=canvas.getBoundingClientRect(),p=e.touches?e.touches[0]:e;
+    return{x:p.clientX-r.left,y:p.clientY-r.top}; }
+  function start(e,el){ e.preventDefault(); drag=el; const p=pos(e);
+    ox=p.x-el.offsetLeft; oy=p.y-el.offsetTop; el.style.zIndex=10; }
+  function move(e){ if(!drag)return; e.preventDefault(); const p=pos(e);
+    const cw=canvas.offsetWidth,ch=canvas.offsetHeight,dw=drag.offsetWidth,dh=drag.offsetHeight;
+    drag.style.left=Math.max(0,Math.min(cw-dw,p.x-ox))+'px';
+    drag.style.top =Math.max(0,Math.min(ch-dh,p.y-oy))+'px';
+    checkWhiteOverlap();
+  }
+  function end(){ if(drag){drag.style.zIndex='';drag=null;} }
+  ['ld-r','ld-v','ld-b'].forEach(id=>{
+    const el=document.getElementById(id);
+    el.addEventListener('mousedown',e=>start(e,el));
+    el.addEventListener('touchstart',e=>start(e,el),{passive:false});
+  });
+  canvas.addEventListener('mousemove',move);
+  canvas.addEventListener('touchmove',move,{passive:false});
+  canvas.addEventListener('mouseup',end);
+  canvas.addEventListener('touchend',end);
+  document.addEventListener('mouseup',end);
+})();
+
+/* Détection de superposition → blanc */
+function dotCenter(id){
+  var el = document.getElementById(id);
+  if(!el || el.style.display==='none') return null;
+  return {
+    x: parseFloat(el.style.left) + el.offsetWidth  / 2,
+    y: parseFloat(el.style.top)  + el.offsetHeight / 2
+  };
+}
+function overlaps(a, b, r){
+  if(!a || !b) return false;
+  var dx = a.x - b.x, dy = a.y - b.y;
+  return Math.sqrt(dx*dx + dy*dy) < r;
+}
+
+function checkWhiteOverlap(){
+  var indicator = document.getElementById('white-indicator');
+  var wrap = document.getElementById('ld-s-wrap');
+  if(!indicator || !wrap || wrap.style.display === 'none') return;
+
+  var key = wrap.dataset.key;
+  if(!key) return;
+  var s = SECONDARIES[key];
+
+  // Centre du cercle secondaire (depuis le dataset mis à jour dans showSecondary)
+  var cS = { x: parseFloat(wrap.dataset.cx), y: parseFloat(wrap.dataset.cy) };
+
+  var cR = dotCenter('ld-r');
+  var cV = dotCenter('ld-v');
+  var cB = dotCenter('ld-b');
+  var threshold = 100;
+
+  var R = s.r, G = s.g, B = s.b;
+  if(cR && overlaps(cR, cS, threshold)) { R = Math.min(255, R + 255); }
+  if(cV && overlaps(cV, cS, threshold)) { G = Math.min(255, G + 255); }
+  if(cB && overlaps(cB, cS, threshold)) { B = Math.min(255, B + 255); }
+
+  var isWhite = (R >= 255 && G >= 255 && B >= 255);
+  indicator.style.display = isWhite ? 'block' : 'none';
+}
+
+/* ═══ INIT ═══ */
+/* ═══ QCM CLICK ═══ */
+document.querySelectorAll('.qcm-item').forEach(function(item){
+  item.addEventListener('click', function(e){
+    e.stopPropagation();
+    if(this.dataset.disabled === '1') return;
+    var wasSelected = this.classList.contains('sel');
+    this.classList.toggle('sel', !wasSelected);
+    var letter = this.querySelector('.qcm-letter');
+    if(!wasSelected){
+      letter.style.background = 'var(--primary)';
+      letter.style.color = '#fff';
+    } else {
+      letter.style.background = '';
+      letter.style.color = '';
+    }
+  });
+});
+
+// Couleur cible Q7 : RAL 5011 Bleu acier
+var TARGET_COLOR = { hex: '#003A5D', ral: '5011', name: 'Bleu acier', r: 0, g: 58, b: 93 };
+selectedRal = TARGET_COLOR;
+selectedRal.rvb = { r: TARGET_COLOR.r, g: TARGET_COLOR.g, b: TARGET_COLOR.b };
+
+// Afficher la pastille cible
+var ts = document.getElementById('target-swatch');
+if(ts) ts.style.background = TARGET_COLOR.hex;
+var ct = document.getElementById('cmp-target');
+if(ct) ct.style.background = TARGET_COLOR.hex;
+
+/* ═══ SECONDARY CIRCLE (Q6) ═══ */
+var SECONDARIES = {
+  jaune:   { r:255, g:255, b:0,   name:'Jaune',   primaries:'les cercles Rouge et Vert',
+             layerA:{r:255,g:0,b:0},   layerB:{r:0,g:255,b:0} },
+  cyan:    { r:0,   g:255, b:255, name:'Cyan',    primaries:'les cercles Vert et Bleu',
+             layerA:{r:0,g:255,b:0},   layerB:{r:0,g:0,b:255} },
+  magenta: { r:255, g:0,   b:255, name:'Magenta', primaries:'les cercles Rouge et Bleu',
+             layerA:{r:255,g:0,b:0},   layerB:{r:0,g:0,b:255} }
+};
+
+function gradStr(r,g,b){
+  return 'radial-gradient(circle, rgb('+r+','+g+','+b+') 0%, rgb('+r+','+g+','+b+') 40%, rgba('+r+','+g+','+b+',0.6) 70%, transparent 100%)';
+}
+
+function showSecondary(key){
+  var wrap = document.getElementById('ld-s-wrap');
+  var lbl  = document.getElementById('sim-secondary-label');
+  var instr = document.getElementById('sec-instruction');
+
+  ['jaune','cyan','magenta','off'].forEach(function(k){
+    var b = document.getElementById('sec-'+k);
+    if(b) b.classList.remove('active');
+  });
+
+  if(!key){
+    wrap.style.display  = 'none';
+    lbl.style.display   = 'none';
+    instr.style.display = 'none';
+    document.getElementById('sec-off').classList.add('active');
+    // Remettre les curseurs et les cercles en état normal
+    document.getElementById('sr').value = 255;
+    document.getElementById('sv').value = 255;
+    document.getElementById('sb').value = 255;
+    updateSim();
+    return;
+  }
+
+  var s = SECONDARIES[key];
+  document.getElementById('sec-'+key).classList.add('active');
+
+  var canvas = document.getElementById('simCanvas');
+  var cw = canvas.offsetWidth  || 300;
+  var ch = canvas.offsetHeight || 240;
+  var dotSize = 150; // même taille que .ldot
+  var left = (cw - dotSize) / 2;
+  var top  = (ch - dotSize) / 2;
+
+  // Positionner le wrapper
+  wrap.style.width   = dotSize + 'px';
+  wrap.style.height  = dotSize + 'px';
+  wrap.style.left    = left + 'px';
+  wrap.style.top     = top  + 'px';
+  wrap.style.display = 'block';
+  wrap.dataset.key   = key;
+  wrap.dataset.cx    = (left  + dotSize/2) + '';
+  wrap.dataset.cy    = (top   + dotSize/2) + '';
+
+  // Couche A et B : identiques aux cercles primaires
+  var la = s.layerA, lb = s.layerB;
+  document.getElementById('ld-s-a').style.background = gradStr(la.r, la.g, la.b);
+  document.getElementById('ld-s-b').style.background = gradStr(lb.r, lb.g, lb.b);
+
+  lbl.style.display = 'block';
+  document.getElementById('sec-instr-name').textContent = s.name;
+  document.getElementById('sec-instr-primaries').textContent = s.primaries;
+  instr.style.display = 'block';
+
+  // Cercles primaires aux coins
+  var sz = 150;
+  document.getElementById('ld-r').style.left = '10px';
+  document.getElementById('ld-r').style.top  = '10px';
+  document.getElementById('ld-v').style.left = (cw - sz - 10) + 'px';
+  document.getElementById('ld-v').style.top  = '10px';
+  document.getElementById('ld-b').style.left = (cw/2 - sz/2) + 'px';
+  document.getElementById('ld-b').style.top  = (ch - sz - 8) + 'px';
+  document.getElementById('sr').value = 255;
+  document.getElementById('sv').value = 255;
+  document.getElementById('sb').value = 255;
+  updateSim();
+}
+
+/* ══ Q7 : calcul hex en direct ══ */
+function toHex2(v){
+  return Math.max(0,Math.min(255,Math.round(+v||0))).toString(16).padStart(2,'0').toUpperCase();
+}
+
+function updateHexDisplay(){
+  var r = document.getElementById('c7-r') ? document.getElementById('c7-r').value : '';
+  var g = document.getElementById('c7-v') ? document.getElementById('c7-v').value : '';
+  var b = document.getElementById('c7-b') ? document.getElementById('c7-b').value : '';
+  var wrap = document.getElementById('hex-display-wrap');
+  if(!r && !g && !b){ if(wrap) wrap.style.display='none'; return; }
+  var rn=+r||0, gn=+g||0, bn=+b||0;
+  var hr=toHex2(rn), hg=toHex2(gn), hb=toHex2(bn);
+  var hex = '#'+hr+hg+hb;
+  if(wrap) wrap.style.display='block';
+  var hv = document.getElementById('hex-value');
+  if(hv) hv.textContent = hex;
+  var hp = document.getElementById('hex-color-preview');
+  if(hp) hp.style.background = hex;
+  // Détail par composante
+  document.getElementById('hex-r').textContent = rn;
+  document.getElementById('hex-r-val').textContent = hr;
+  document.getElementById('hex-g').textContent = gn;
+  document.getElementById('hex-g-val').textContent = hg;
+  document.getElementById('hex-b').textContent = bn;
+  document.getElementById('hex-b-val').textContent = hb;
+}
+
+/* ══ Q8 : filtrage nuancier par intervalle hex ══ */
+function hexToRvbLocal(hex){
+  hex = hex.replace('#','');
+  if(hex.length !== 6) return null;
+  return {
+    r: parseInt(hex.slice(0,2),16),
+    g: parseInt(hex.slice(2,4),16),
+    b: parseInt(hex.slice(4,6),16)
+  };
+}
+
+function colorDist(a, b){
+  return Math.abs(a.r-b.r) + Math.abs(a.g-b.g) + Math.abs(a.b-b.b);
+}
+
+function filterNuancier(){
+  var hexInput = document.getElementById('q8-hex');
+  var preview  = document.getElementById('q8-hex-preview');
+  var label    = document.getElementById('q8-hex-label');
+  var hint     = document.getElementById('nuancier-hint');
+  var hintTxt  = document.getElementById('nuancier-hint-txt');
+  if(!hexInput) return;
+
+  var raw = hexInput.value.replace(/[^0-9A-Fa-f]/g,'');
+  if(raw.length !== 6){
+    // Reset nuancier
+    document.querySelectorAll('#ral-nuancier .ral-card').forEach(function(c){
+      c.classList.remove('in-range','out-range');
+    });
+    if(preview) preview.style.background = '#e5e7eb';
+    if(label)  label.textContent = '';
+    if(hint)   hint.style.display = 'none';
+    return;
+  }
+
+  var userHex = '#' + raw.toUpperCase();
+  var userRvb = hexToRvbLocal(userHex);
+  if(!userRvb) return;
+
+  if(preview){ preview.style.background = userHex; }
+  if(label)  { label.textContent = 'Votre couleur : ' + userHex; }
+
+  var TOLERANCE = 90; // distance Manhattan totale
+  var inRange = [];
+  document.querySelectorAll('#ral-nuancier .ral-card').forEach(function(card){
+    var cardRvb = hexToRvbLocal(card.dataset.hex);
+    if(!cardRvb) return;
+    var dist = colorDist(userRvb, cardRvb);
+    if(dist <= TOLERANCE){
+      card.classList.add('in-range');
+      card.classList.remove('out-range');
+      inRange.push(card.dataset.name);
+    } else {
+      card.classList.remove('in-range');
+      card.classList.add('out-range');
+    }
+  });
+
+  if(hint && hintTxt){
+    if(inRange.length === 0){
+      hint.style.display = 'block';
+      hintTxt.textContent = "Aucune teinte dans l'intervalle. Vérifiez votre code hexadécimal (tolérance : ±30 pts par composante).";
+    } else {
+      hint.style.display = 'block';
+      hintTxt.textContent = inRange.length + " teinte(s) dans l'intervalle surlignée(s). Sélectionnez celle qui vous semble la plus proche visuellement.";
+    }
+  }
+}
+
+/* Q8 : compatibilité ancien appel */
+function updateQ8Preview(){ filterNuancier(); }
+
+function showActivity(){
+  var splash = document.getElementById('splash-screen');
+  var wrap   = document.getElementById('page-wrap');
+  splash.style.transition = 'opacity .6s ease';
+  splash.style.opacity = '0';
+  setTimeout(function(){
+    splash.style.display = 'none';
+    wrap.style.display = 'block';
+    wrap.style.opacity = '0';
+    wrap.style.transition = 'opacity .5s ease';
+    setTimeout(function(){ wrap.style.opacity = '1'; }, 20);
+  }, 600);
+}
+
+function startActivity(){
+  // Nouvelle activité : effacer la sauvegarde
+  try { localStorage.removeItem(SAVE_KEY); } catch(e){}
+  openQ(1);
+  showActivity();
+}
+
+function resumeActivity(){
+  var ok = loadProgress();
+  if(!ok){ openQ(1); }
+  showActivity();
+}
+
+// Au chargement : vérifier s'il y a une sauvegarde
+window.addEventListener('DOMContentLoaded', function(){
+  var raw;
+  try { raw = localStorage.getItem(SAVE_KEY); } catch(e){}
+  if(raw){
+    try {
+      var data = JSON.parse(raw);
+      if(data && data.validated && data.validated.length > 0){
+        // Afficher le bouton "Reprendre"
+        var resumeBtn = document.getElementById('btn-resume');
+        if(resumeBtn){
+          resumeBtn.style.display = 'inline-flex';
+          var prog = data.validated.length;
+          var pctTxt = document.getElementById('resume-pct');
+          if(pctTxt) pctTxt.textContent = prog + '/8 questions completees';
+        }
+        return;
+      }
+    } catch(e){}
+  }
+  // Pas de sauvegarde : on reste sur le splash normal
+});
+
+/* ═══ DRAG & DROP Q9 ═══ */
+var dndCurrent = null;
+
+function dndStart(e){
+  dndCurrent = e.target;
+  e.dataTransfer.setData('text/plain', e.target.dataset.word);
+  setTimeout(function(){ if(dndCurrent) dndCurrent.style.opacity='.5'; }, 0);
+}
+
+function dndOver(e){
+  e.preventDefault();
+  e.currentTarget.classList.add('drag-over');
+}
+
+function dndLeave(e){
+  e.currentTarget.classList.remove('drag-over');
+}
+
+function dndDrop(e, slotNum){
+  e.preventDefault();
+  var slot = document.getElementById('slot-'+slotNum);
+  if(!slot) return;
+  slot.classList.remove('drag-over','correct','wrong');
+  var word = e.dataTransfer.getData('text/plain');
+
+  // Si le slot était déjà rempli, remettre l'ancien mot dans la banque
+  var prev = slot.dataset.placed;
+  if(prev) releaseWord(prev);
+
+  // Marquer le mot source comme utilisé
+  markWordUsed(word, true);
+
+  // Remplir le slot
+  slot.textContent = word;
+  slot.dataset.placed = word;
+  slot.classList.add('filled');
+
+  if(dndCurrent){ dndCurrent.style.opacity=''; dndCurrent=null; }
+
+  // Clic sur slot rempli → retirer
+  slot.onclick = function(){ clearSlot(slotNum); };
+}
+
+function clearSlot(slotNum){
+  var slot = document.getElementById('slot-'+slotNum);
+  if(!slot || !slot.dataset.placed) return;
+  var word = slot.dataset.placed;
+  releaseWord(word);
+  slot.textContent = '···';
+  slot.dataset.placed = '';
+  slot.classList.remove('filled','correct','wrong');
+  slot.onclick = null;
+}
+
+function markWordUsed(word, used){
+  document.querySelectorAll('.dnd-word').forEach(function(w){
+    if(w.dataset.word === word){
+      if(used){ w.classList.add('used'); }
+      else     { w.classList.remove('used'); }
+    }
+  });
+}
+
+function releaseWord(word){ markWordUsed(word, false); }
+
+initRalCards();
+openQ(1);
+updateSim();
+updateProg();
+</script>
+</body>
+</html>
